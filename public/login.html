@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión — Atlantic City Casino</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+
+  <div class="login-bg"></div>
+
+  <canvas id="p-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.25;"></canvas>
+
+  <div class="login-page">
+    <div class="login-card" style="position:relative;z-index:1;">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="logo-icon">AC</div>
+        <span class="logo-name gold-text">Atlantic City</span>
+        <span class="logo-subtitle">Casino & Resort</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="login-tabs">
+        <button class="login-tab active" id="tab-user" onclick="switchTab('user')">
+          <i class="fas fa-user"></i> Jugador
+        </button>
+        <button class="login-tab" id="tab-admin" onclick="switchTab('admin')">
+          <i class="fas fa-shield-alt"></i> Administrador
+        </button>
+      </div>
+
+
+      <form id="form-user" novalidate>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-envelope"></i> Correo Electrónico</label>
+          <input id="user-email" type="email" class="form-control" placeholder="tu@correo.com" />
+          <span class="form-error" id="err-user-email"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-lock"></i> Contraseña</label>
+          <div style="position:relative;">
+            <input id="user-pass" type="password" class="form-control" placeholder="Tu contraseña" />
+            <button type="button" onclick="togglePassVis('user-pass',this)"
+              style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <span class="form-error" id="err-user-pass"></span>
+        </div>
+
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:0.82rem;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-secondary);">
+            <input type="checkbox" style="accent-color:var(--gold);" /> Recordarme
+          </label>
+          <a href="#" style="color:var(--gold);">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-full" id="btn-user-login">
+          <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+        </button>
+      </form>
+
+      <form id="form-admin" style="display:none;" novalidate>
+        <div
+          style="background:rgba(201,162,39,0.06);border:1px solid rgba(201,162,39,0.2);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:20px;display:flex;gap:10px;align-items:center;">
+          <i class="fas fa-info-circle" style="color:var(--gold);"></i>
+          <span style="font-size:0.82rem;color:var(--text-secondary);">Acceso restringido solo para administradores
+            autorizados.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-envelope"></i> Email Administrativo</label>
+          <input id="admin-email" type="email" class="form-control" placeholder="atlantic@gmail.com" />
+          <span class="form-error" id="err-admin-email"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-key"></i> Contraseña Administrativa</label>
+          <div style="position:relative;">
+            <input id="admin-pass" type="password" class="form-control" placeholder="Contraseña de administrador" />
+            <button type="button" onclick="togglePassVis('admin-pass',this)"
+              style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <span class="form-error" id="err-admin-pass"></span>
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-full" id="btn-admin-login">
+          <i class="fas fa-shield-alt"></i> Acceder al Panel
+        </button>
+      </form>
+
+      <div class="gold-divider" style="margin:24px 0 20px;"><span class="gold-divider-icon">◆</span></div>
+
+      <p style="text-align:center;font-size:0.85rem;color:var(--text-secondary);">
+        ¿No tienes cuenta? <a href="index.html#register" class="gold-text">Regístrate gratis</a> y obtén $5,000 de bono.
+      </p>
+
+      <a href="index.html"
+        style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:0.8rem;color:var(--text-muted);">
+        <i class="fas fa-arrow-left"></i> Volver al inicio
+      </a>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+
+    (function () {
+      const c = document.getElementById('p-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const pts = Array.from({ length: 60 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        r: Math.random() * 1.5 + 0.3, vx: (Math.random() - .5) * .3, vy: -Math.random() * .3 - .05,
+        a: Math.random() * .5 + .1
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -5 || p.x < -5 || p.x > c.width + 5) { p.x = Math.random() * c.width; p.y = c.height + 5; }
+          ctx.save(); ctx.globalAlpha = p.a; ctx.fillStyle = '#c9a227';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    let currentTab = 'user';
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-user').classList.toggle('active', tab === 'user');
+      document.getElementById('tab-admin').classList.toggle('active', tab === 'admin');
+      document.getElementById('form-user').style.display = tab === 'user' ? '' : 'none';
+      document.getElementById('form-admin').style.display = tab === 'admin' ? '' : 'none';
+    }
+
+    function togglePassVis(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.querySelector('i').className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      if (loading) {
+        btn.disabled = true;
+        btn.dataset.orig = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Verificando...';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = btn.dataset.orig;
+      }
+    }
+
+    document.getElementById('form-user').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('user-email').value.trim();
+      const pass = document.getElementById('user-pass').value;
+      document.getElementById('err-user-email').textContent = '';
+      document.getElementById('err-user-pass').textContent = '';
+
+      if (!email) { document.getElementById('err-user-email').textContent = 'Ingresa tu correo'; return; }
+      if (!pass) { document.getElementById('err-user-pass').textContent = 'Ingresa tu contraseña'; return; }
+
+      setLoading('btn-user-login', true);
+      setTimeout(() => {
+        const result = CasinoApp.auth.login(email, pass);
+        if (result.success) {
+          CasinoApp.toast('¡Bienvenido, ' + result.user.firstName + '!', 'success');
+          setTimeout(() => { window.location.href = result.redirect; }, 700);
+        } else {
+          setLoading('btn-user-login', false);
+          document.getElementById('err-user-pass').textContent = result.error;
+        }
+      }, 600);
+    });
+
+
+    document.getElementById('form-admin').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+      document.getElementById('err-admin-email').textContent = '';
+      document.getElementById('err-admin-pass').textContent = '';
+
+      if (!email) { document.getElementById('err-admin-email').textContent = 'Ingresa el email'; return; }
+      if (!pass) { document.getElementById('err-admin-pass').textContent = 'Ingresa la contraseña'; return; }
+
+      setLoading('btn-admin-login', true);
+      setTimeout(() => {
+        const result = CasinoApp.auth.login(email, pass);
+        if (result.success && result.user.role === 'admin') {
+          CasinoApp.toast('Bienvenido al panel administrativo', 'success');
+          setTimeout(() => { window.location.href = 'admin.html'; }, 700);
+        } else if (result.success && result.user.role !== 'admin') {
+          setLoading('btn-admin-login', false);
+          document.getElementById('err-admin-pass').textContent = 'No tienes permisos de administrador.';
+          CasinoApp.auth.logout && localStorage.removeItem('ac_session');
+        } else {
+          setLoading('btn-admin-login', false);
+          document.getElementById('err-admin-pass').textContent = result.error;
+        }
+      }, 600);
+    });
+
+    const session = CasinoApp.auth.getSession();
+    if (session) {
+      window.location.href = session.role === 'admin' ? 'admin.html' : 'dashboard.html';
+    }
+  </script>
+</body>
+
+</html>

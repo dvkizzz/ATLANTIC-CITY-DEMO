@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Dashboard — Atlantic City Casino</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .dash-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(7, 7, 9, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .dash-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+
+    .dash-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 4px;
+    }
+
+    .dash-tab {
+      padding: 9px 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: calc(var(--radius-lg) - 3px);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dash-tab.active {
+      background: var(--bg-card);
+      color: var(--gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+
+    .dash-panel {
+      display: none;
+    }
+
+    .dash-panel.active {
+      display: block;
+    }
+
+
+    .txn-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.06);
+    }
+
+    .txn-item:last-child {
+      border-bottom: none;
+    }
+
+    .txn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .txn-icon-deposit {
+      background: rgba(39, 174, 96, 0.15);
+      color: #27ae60;
+    }
+
+    .txn-icon-withdrawal {
+      background: rgba(192, 57, 43, 0.15);
+      color: #e74c3c;
+    }
+
+    .txn-icon-bet {
+      background: rgba(52, 152, 219, 0.15);
+      color: #3498db;
+    }
+
+    .txn-icon-win {
+      background: rgba(201, 162, 39, 0.15);
+      color: var(--gold);
+    }
+
+
+    .vip-progress {
+      height: 6px;
+      background: var(--border);
+      border-radius: 100px;
+      margin: 8px 0;
+    }
+
+    .vip-bar {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 1s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+  <nav class="dash-nav">
+    <div class="container">
+      <div class="dash-nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon">AC</div>
+          <div class="logo-text">
+            <span class="logo-name">Atlantic City</span>
+            <span class="logo-subtitle">Casino & Resort</span>
+          </div>
+        </a>
+
+        <div class="dash-tabs" id="nav-tabs">
+          <button class="dash-tab active" onclick="showPanel('games')"><i class="fas fa-dice"></i> Juegos</button>
+          <button class="dash-tab" onclick="showPanel('wallet')"><i class="fas fa-wallet"></i> Billetera</button>
+          <button class="dash-tab" onclick="showPanel('history')"><i class="fas fa-history"></i> Historial</button>
+          <button class="dash-tab" onclick="showPanel('profile')"><i class="fas fa-user"></i> Perfil</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="nav-user-info" style="display:flex;align-items:center;gap:10px;">
+            <div id="nav-avatar"
+              style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:#0a0805;">
+            </div>
+            <div style="display:none;" class="show-desktop">
+              <div id="nav-name" style="font-size:0.85rem;font-weight:600;"></div>
+              <div id="nav-balance" style="font-size:0.72rem;color:var(--gold);"></div>
+            </div>
+          </div>
+          <button onclick="CasinoApp.auth.logout()" class="btn btn-ghost btn-sm"><i
+              class="fas fa-sign-out-alt"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding:80px 0 40px;">
+    <div class="container">
+
+      <div style="margin-bottom:32px;padding-top:16px;">
+        <h1 id="welcome-msg" style="font-size:1.8rem;margin-bottom:6px;"></h1>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Aquí tienes tu resumen de actividad y acceso a todos
+          los juegos.</p>
+      </div>
+      <div class="grid-4" style="margin-bottom:32px;" id="quick-stats">
+      </div>
+
+      <div id="panel-games" class="dash-panel active">
+        <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:20px;"><i class="fas fa-dice"
+            style="color:var(--gold);margin-right:8px;"></i>Juegos Disponibles</h2>
+        <div class="user-games-grid" id="user-games-grid"></div>
+      </div>
+
+      <div id="panel-wallet" class="dash-panel">
+        <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:20px;"><i class="fas fa-wallet"
+            style="color:var(--gold);margin-right:8px;"></i>Mi Billetera</h2>
+        <div class="grid-2" style="gap:24px;">
+          <div class="card" style="border-color:var(--border-active);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+              <h3 style="font-size:1rem;font-weight:600;">Balance Actual</h3>
+              <span class="badge badge-gold"><i class="fas fa-star"></i> Cuenta Activa</span>
+            </div>
+            <div id="wallet-balance"
+              style="font-size:3rem;font-family:var(--font-serif);font-weight:700;color:var(--gold);margin-bottom:8px;">
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Créditos disponibles para jugar</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px;">
+              <button class="btn btn-gold" onclick="showModal('deposit')"><i class="fas fa-plus-circle"></i>
+                Depositar</button>
+              <button class="btn btn-outline" onclick="showModal('withdraw')"><i class="fas fa-minus-circle"></i>
+                Retirar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:20px;">Estadísticas Financieras</h3>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div
+                style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-secondary);font-size:0.875rem;"><i class="fas fa-arrow-down"
+                    style="color:#27ae60;margin-right:6px;"></i>Total Depositado</span>
+                <span id="stat-total-dep" style="font-weight:600;"></span>
+              </div>
+              <div
+                style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-secondary);font-size:0.875rem;"><i class="fas fa-arrow-up"
+                    style="color:#e74c3c;margin-right:6px;"></i>Total Retirado</span>
+                <span id="stat-total-with" style="font-weight:600;"></span>
+              </div>
+              <div
+                style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-secondary);font-size:0.875rem;"><i class="fas fa-dice"
+                    style="color:#3498db;margin-right:6px;"></i>Total Apostado</span>
+                <span id="stat-total-bet" style="font-weight:600;"></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text-secondary);font-size:0.875rem;"><i class="fas fa-trophy"
+                    style="color:var(--gold);margin-right:6px;"></i>Total Ganado</span>
+                <span id="stat-total-win" style="font-weight:600;color:var(--gold);"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="font-size:1rem;font-weight:600;"><i class="fas fa-crown"
+                style="color:var(--gold);margin-right:8px;"></i>Programa VIP</h3>
+            <span id="vip-badge" class="badge"></span>
+          </div>
+          <div id="vip-info"
+            style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.8rem;color:var(--text-secondary);">
+            <span id="vip-level-text"></span>
+            <span id="vip-next-text"></span>
+          </div>
+          <div class="vip-progress">
+            <div class="vip-bar" id="vip-bar" style="width:0%;"></div>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;" id="vip-desc"></p>
+        </div>
+      </div>
+
+      <div id="panel-history" class="dash-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <h2 style="font-size:1.2rem;font-weight:700;"><i class="fas fa-history"
+              style="color:var(--gold);margin-right:8px;"></i>Historial de Transacciones</h2>
+          <select id="txn-filter" class="form-control filter-select" onchange="renderHistory()" style="width:auto;">
+            <option value="all">Todas</option>
+            <option value="deposit">Depósitos</option>
+            <option value="withdrawal">Retiros</option>
+            <option value="bet">Apuestas</option>
+            <option value="win">Ganancias</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div id="txn-list"></div>
+        </div>
+      </div>
+
+      <div id="panel-profile" class="dash-panel">
+        <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:20px;"><i class="fas fa-user"
+            style="color:var(--gold);margin-right:8px;"></i>Mi Perfil</h2>
+        <div class="grid-2" style="gap:24px;">
+          <div class="card">
+            <div
+              style="text-align:center;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px;">
+              <div id="profile-avatar"
+                style="width:80px;height:80px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#0a0805;margin:0 auto 16px;box-shadow:0 8px 24px var(--gold-glow);">
+              </div>
+              <h3 id="profile-name" style="font-size:1.2rem;margin-bottom:4px;"></h3>
+              <span id="profile-email" style="font-size:0.85rem;color:var(--text-secondary);"></span>
+            </div>
+
+            <form id="profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Nombre</label>
+                  <input id="pf-firstname" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Apellido</label>
+                  <input id="pf-lastname" type="text" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Correo Electrónico</label>
+                <input id="pf-email" type="email" class="form-control" disabled style="opacity:0.6;" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fecha de Nacimiento</label>
+                <input id="pf-birthdate" type="date" class="form-control" />
+              </div>
+              <button type="submit" class="btn btn-gold btn-full"><i class="fas fa-save"></i> Guardar Cambios</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:20px;"><i class="fas fa-chart-bar"
+                style="color:var(--gold);margin-right:8px;"></i>Mis Estadísticas de Juego</h3>
+            <div style="display:flex;flex-direction:column;gap:16px;" id="game-stats-list"></div>
+
+            <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+              <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px;"><i class="fas fa-exclamation-triangle"
+                  style="color:#e74c3c;margin-right:8px;"></i>Zona de Riesgo</h3>
+              <button onclick="handleLogout()" class="btn btn-red btn-full btn-sm">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="modal-tx" style="display:none;" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title" style="font-size:1.2rem;margin-bottom:4px;"></h3>
+          <p id="modal-subtitle" style="font-size:0.82rem;color:var(--text-secondary);"></p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Monto (USD)</label>
+        <input id="modal-amount" type="number" class="form-control" placeholder="0.00" min="1" />
+        <span class="form-error" id="modal-err"></span>
+      </div>
+
+      <div id="modal-methods" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;">
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(50)">$50</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(100)">$100</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(500)">$500</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(1000)">$1,000</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(5000)">$5,000</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAmount(10000)">$10,000</button>
+      </div>
+
+      <button id="modal-confirm-btn" class="btn btn-gold btn-full" onclick="confirmTransaction()">
+        <i class="fas fa-check"></i> Confirmar
+      </button>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let currentUser = null;
+    let modalType = 'deposit';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session) { window.location.href = 'login.html'; return; }
+      if (session.role === 'admin') { window.location.href = 'admin.html'; return; }
+
+      currentUser = CasinoApp.db.users.getById(session.userId);
+      if (!currentUser) { window.location.href = 'login.html'; return; }
+
+      renderNavbar();
+      renderQuickStats();
+      renderGames();
+      renderWallet();
+      renderHistory();
+      renderProfile();
+    });
+
+    function renderNavbar() {
+      const u = currentUser;
+      const initials = CasinoApp.utils.getInitials(u.firstName, u.lastName);
+      const color = CasinoApp.utils.avatarColor(u.firstName);
+
+      const navAvatar = document.getElementById('nav-avatar');
+      navAvatar.textContent = initials;
+      navAvatar.style.background = color;
+
+      document.getElementById('nav-name').textContent = u.firstName + ' ' + u.lastName;
+      document.getElementById('nav-balance').textContent = CasinoApp.utils.formatCurrency(u.balance);
+      document.getElementById('welcome-msg').innerHTML =
+        'Bienvenido de nuevo, <span style="color:var(--gold);">' + CasinoApp.escapeHtml(u.firstName) + '</span> 👋';
+    }
+
+    function renderQuickStats() {
+      const u = currentUser;
+      const txns = CasinoApp.db.transactions.getByUser(u.id);
+      const wins = txns.filter(t => t.type === 'win').reduce((s, t) => s + t.amount, 0);
+      const bets = txns.filter(t => t.type === 'bet').reduce((s, t) => s + t.amount, 0);
+      const roi = bets > 0 ? ((wins - bets) / bets * 100).toFixed(1) : '0';
+
+      document.getElementById('quick-stats').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-header"><div class="kpi-icon kpi-icon-gold"><i class="fas fa-coins"></i></div></div>
+      <div class="kpi-value">${CasinoApp.utils.formatCurrency(u.balance)}</div>
+      <div class="kpi-label">Balance Actual</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header"><div class="kpi-icon kpi-icon-green"><i class="fas fa-trophy"></i></div></div>
+      <div class="kpi-value">${CasinoApp.utils.formatCurrency(u.totalWins)}</div>
+      <div class="kpi-label">Total Ganado</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header"><div class="kpi-icon kpi-icon-blue"><i class="fas fa-gamepad"></i></div></div>
+      <div class="kpi-value">${u.gamesPlayed.toLocaleString('es')}</div>
+      <div class="kpi-label">Partidas Jugadas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header"><div class="kpi-icon ${parseFloat(roi) >= 0 ? 'kpi-icon-green' : 'kpi-icon-red'}"><i class="fas fa-chart-line"></i></div></div>
+      <div class="kpi-value" style="color:${parseFloat(roi) >= 0 ? '#27ae60' : '#e74c3c'};">${roi}%</div>
+      <div class="kpi-label">Rendimiento ROI</div>
+    </div>
+  `;
+    }
+
+    function renderGames() {
+      const games = CasinoApp.db.games.getAll().filter(g => g.active);
+      document.getElementById('user-games-grid').innerHTML = games.map(g => `
+    <div class="user-game-card" onclick="CasinoApp.toast('¡Juego \\'${CasinoApp.escapeHtml(g.name)}\\' próximamente disponible!', 'info')">
+      <div class="user-game-icon">${CasinoApp.escapeHtml(g.icon)}</div>
+      <div class="user-game-name">${CasinoApp.escapeHtml(g.name)}</div>
+      <div class="user-game-min">Min: $${g.minBet} | RTP: ${g.rtp}%</div>
+      <div style="margin-top:10px;">
+        <span class="badge badge-gold" style="font-size:0.65rem;">${g.players.toLocaleString('es')} jugando</span>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function renderWallet() {
+      const u = currentUser;
+      document.getElementById('wallet-balance').textContent = CasinoApp.utils.formatCurrency(u.balance);
+      document.getElementById('stat-total-dep').textContent = CasinoApp.utils.formatCurrency(u.totalDeposits);
+      document.getElementById('stat-total-with').textContent = CasinoApp.utils.formatCurrency(u.totalWithdrawals);
+      document.getElementById('stat-total-bet').textContent = CasinoApp.utils.formatCurrency(u.totalBets);
+      document.getElementById('stat-total-win').textContent = CasinoApp.utils.formatCurrency(u.totalWins);
+
+      // VIP
+      const levels = ['Bronce', 'Plata', 'Oro', 'Platino', 'Diamante'];
+      const thresholds = [0, 10000, 30000, 75000, 150000];
+      const idx = thresholds.filter(t => u.totalBets >= t).length - 1;
+      const levelName = levels[Math.min(idx, levels.length - 1)];
+      const nextThreshold = thresholds[Math.min(idx + 1, thresholds.length - 1)];
+      const pct = idx >= levels.length - 1 ? 100 : Math.min((u.totalBets / nextThreshold) * 100, 100);
+
+      document.getElementById('vip-badge').className = `badge ${u.vip ? 'badge-gold' : 'badge-gray'}`;
+      document.getElementById('vip-badge').textContent = u.vip ? '⭐ VIP' : levelName;
+      document.getElementById('vip-level-text').textContent = `Nivel: ${levelName}`;
+      document.getElementById('vip-next-text').textContent = idx < levels.length - 1
+        ? `Siguiente: ${levels[idx + 1]} — $${(nextThreshold - u.totalBets).toLocaleString('es')} restantes`
+        : '¡Nivel máximo alcanzado!';
+      document.getElementById('vip-desc').textContent = 'Apuesta más para subir de nivel y desbloquear beneficios exclusivos.';
+      setTimeout(() => { document.getElementById('vip-bar').style.width = pct + '%'; }, 200);
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById('txn-filter')?.value || 'all';
+      const txns = CasinoApp.db.transactions.getByUser(currentUser.id)
+        .filter(t => filter === 'all' || t.type === filter);
+
+      const icons = { deposit: 'fa-arrow-down', withdrawal: 'fa-arrow-up', bet: 'fa-dice', win: 'fa-trophy' };
+      const colors = { deposit: 'green', withdrawal: 'red', bet: 'blue', win: 'gold' };
+
+      document.getElementById('txn-list').innerHTML = txns.length === 0
+        ? `<div class="empty-state"><i class="fas fa-inbox"></i><p>No hay transacciones</p></div>`
+        : txns.map(t => `
+      <div class="txn-item">
+        <div class="txn-icon txn-icon-${t.type}"><i class="fas ${icons[t.type] || 'fa-circle'}"></i></div>
+        <div style="flex:1;">
+          <div style="font-weight:500;font-size:0.875rem;">${CasinoApp.utils.transactionLabel(t.type)}${t.game ? ' — ' + t.game : ''}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${CasinoApp.utils.formatDateTime(t.createdAt)}</div>
+        </div>
+        <div style="font-weight:700;color:${t.type === 'win' || t.type === 'deposit' ? '#27ae60' : 'inherit'};">
+          ${t.type === 'win' || t.type === 'deposit' ? '+' : '−'}${CasinoApp.utils.formatCurrency(t.amount)}
+        </div>
+      </div>
+    `).join('');
+    }
+
+    function renderProfile() {
+      const u = currentUser;
+      const initials = CasinoApp.utils.getInitials(u.firstName, u.lastName);
+      const color = CasinoApp.utils.avatarColor(u.firstName);
+
+      const av = document.getElementById('profile-avatar');
+      av.textContent = initials; av.style.background = color;
+      document.getElementById('profile-name').textContent = u.firstName + ' ' + u.lastName;
+      document.getElementById('profile-email').textContent = u.email;
+      document.getElementById('pf-firstname').value = u.firstName;
+      document.getElementById('pf-lastname').value = u.lastName;
+      document.getElementById('pf-email').value = u.email;
+      document.getElementById('pf-birthdate').value = u.birthDate || '';
+
+      const txns = CasinoApp.db.transactions.getByUser(u.id);
+      const gameMap = {};
+      txns.filter(t => t.game).forEach(t => {
+        if (!gameMap[t.game]) gameMap[t.game] = { bets: 0, wins: 0 };
+        if (t.type === 'bet') gameMap[t.game].bets += t.amount;
+        if (t.type === 'win') gameMap[t.game].wins += t.amount;
+      });
+
+      const games = CasinoApp.db.games.getAll();
+      const statList = Object.entries(gameMap).map(([id, data]) => {
+        const g = games.find(x => x.id === id) || { icon: '🎲', name: id };
+        const profit = data.wins - data.bets;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:1.4rem;">${g.icon}</span>
+      <div style="flex:1;"><div style="font-size:0.875rem;font-weight:500;">${g.name}</div></div>
+      <div style="text-align:right;font-size:0.8rem;">
+        <div style="font-weight:700;color:${profit >= 0 ? '#27ae60' : '#e74c3c'};">${profit >= 0 ? '+' : ''}${CasinoApp.utils.formatCurrency(profit)}</div>
+        <div style="color:var(--text-muted);">Apostado: ${CasinoApp.utils.formatCurrency(data.bets)}</div>
+      </div>
+    </div>`;
+      });
+
+      document.getElementById('game-stats-list').innerHTML = statList.length
+        ? statList.join('')
+        : '<p style="color:var(--text-muted);font-size:0.875rem;">Aún no hay estadísticas de juego.</p>';
+    }
+
+    document.getElementById('profile-form')?.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const updated = CasinoApp.db.users.update(currentUser.id, {
+        firstName: document.getElementById('pf-firstname').value.trim(),
+        lastName: document.getElementById('pf-lastname').value.trim(),
+        birthDate: document.getElementById('pf-birthdate').value,
+      });
+      currentUser = updated;
+      renderNavbar();
+      renderProfile();
+      CasinoApp.toast('Perfil actualizado exitosamente', 'success');
+    });
+
+    function showPanel(name) {
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      event.currentTarget.classList.add('active');
+      if (name === 'wallet') renderWallet();
+      if (name === 'history') renderHistory();
+    }
+
+    function showModal(type) {
+      modalType = type;
+      document.getElementById('modal-title').textContent = type === 'deposit' ? 'Realizar Depósito' : 'Solicitar Retiro';
+      document.getElementById('modal-subtitle').textContent = type === 'deposit'
+        ? 'Agrega fondos a tu cuenta.' : 'Retira tus ganancias.';
+      document.getElementById('modal-confirm-btn').innerHTML =
+        `<i class="fas fa-${type === 'deposit' ? 'plus' : 'minus'}-circle"></i> Confirmar ${type === 'deposit' ? 'Depósito' : 'Retiro'}`;
+      document.getElementById('modal-amount').value = '';
+      document.getElementById('modal-err').textContent = '';
+      document.getElementById('modal-tx').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modal-tx').style.display = 'none'; }
+    function setAmount(n) { document.getElementById('modal-amount').value = n; }
+
+    function confirmTransaction() {
+      const amount = parseFloat(document.getElementById('modal-amount').value);
+      document.getElementById('modal-err').textContent = '';
+      if (!amount || amount <= 0) { document.getElementById('modal-err').textContent = 'Ingresa un monto válido'; return; }
+      if (modalType === 'withdrawal' && amount > currentUser.balance) {
+        document.getElementById('modal-err').textContent = 'Saldo insuficiente'; return;
+      }
+
+      const newBalance = modalType === 'deposit'
+        ? currentUser.balance + amount
+        : currentUser.balance - amount;
+
+      CasinoApp.db.users.update(currentUser.id, {
+        balance: newBalance,
+        totalDeposits: modalType === 'deposit' ? currentUser.totalDeposits + amount : currentUser.totalDeposits,
+        totalWithdrawals: modalType === 'withdrawal' ? currentUser.totalWithdrawals + amount : currentUser.totalWithdrawals,
+      });
+      CasinoApp.db.transactions.add({
+        id: CasinoApp.utils.generateId('txn'),
+        userId: currentUser.id,
+        type: modalType === 'deposit' ? 'deposit' : 'withdrawal',
+        amount, game: null, status: 'completed',
+        createdAt: new Date().toISOString(),
+      });
+
+      currentUser = CasinoApp.db.users.getById(currentUser.id);
+      closeModal();
+      renderNavbar();
+      renderQuickStats();
+      renderWallet();
+      renderHistory();
+      CasinoApp.toast(
+        (modalType === 'deposit' ? 'Depósito de ' : 'Retiro de ') + CasinoApp.utils.formatCurrency(amount) + ' realizado',
+        'success'
+      );
+    }
+
+    function handleLogout() { CasinoApp.auth.logout(); }
+  </script>
+</body>
+
+</html>

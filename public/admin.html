@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Atlantic City Casino</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">AC</div>
+        <div class="logo-text">
+          <span class="logo-name">Atlantic City</span>
+          <span class="logo-subtitle">Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="admin.html" class="sidebar-link active"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="admin-usuarios.html" class="sidebar-link"><i class="fas fa-users"></i> Usuarios</a>
+          <a href="admin-juegos.html" class="sidebar-link"><i class="fas fa-dice"></i> Juegos</a>
+          <a href="admin-transacciones.html" class="sidebar-link"><i class="fas fa-exchange-alt"></i> Transacciones</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analítica</div>
+          <a href="admin-reportes.html" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reportes</a>
+          <a href="admin-config.html" class="sidebar-link"><i class="fas fa-cog"></i> Configuración</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Sistema</div>
+          <a href="index.html" target="_blank" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Ver Sitio
+            Público</a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+          <div>
+            <div class="sidebar-user-name" id="sb-name">Admin</div>
+            <div class="sidebar-user-role">Super Administrador</div>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="CasinoApp.auth.logout()">
+          <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <div class="header-page-title">Dashboard Principal</div>
+            <div class="header-breadcrumb">Atlantic City Casino › Admin › Dashboard</div>
+          </div>
+        </div>
+        <div class="admin-header-right">
+          <div
+            style="font-size:0.8rem;color:var(--text-secondary);padding:6px 14px;background:rgba(201,162,39,0.07);border:1px solid var(--border);border-radius:var(--radius-md);">
+            <i class="fas fa-circle" style="color:#27ae60;font-size:0.5rem;margin-right:4px;"></i>
+            Sistema Activo
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-secondary);" id="header-time"></div>
+        </div>
+      </header>
+
+      <div class="content-area">
+
+        <div class="kpi-grid" id="kpi-grid">
+
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title"><i class="fas fa-chart-line"
+                  style="color:var(--gold);margin-right:8px;"></i>Ingresos del Casino</div>
+              <div class="chart-tabs">
+                <button class="chart-tab active" onclick="updateChart(7,this)">7D</button>
+                <button class="chart-tab" onclick="updateChart(14,this)">14D</button>
+                <button class="chart-tab" onclick="updateChart(30,this)">30D</button>
+              </div>
+            </div>
+            <canvas id="revenue-chart" height="260"></canvas>
+          </div>
+
+          <div class="activity-card">
+            <div class="chart-card-header" style="margin-bottom:16px;">
+              <div class="chart-card-title"><i class="fas fa-bolt"
+                  style="color:var(--gold);margin-right:8px;"></i>Actividad Reciente</div>
+              <span class="badge badge-gold" id="activity-count">0 eventos</span>
+            </div>
+            <div class="activity-list" id="activity-list"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" class="bottom-grid">
+          <div class="chart-card">
+            <div class="chart-card-header" style="margin-bottom:16px;">
+              <div class="chart-card-title"><i class="fas fa-crown" style="color:var(--gold);margin-right:8px;"></i>Top
+                Jugadores</div>
+              <a href="admin-usuarios.html" class="btn btn-ghost btn-sm">Ver todos</a>
+            </div>
+            <div id="top-users-list"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header" style="margin-bottom:16px;">
+              <div class="chart-card-title"><i class="fas fa-chart-pie"
+                  style="color:var(--gold);margin-right:8px;"></i>Juegos Populares</div>
+            </div>
+            <canvas id="games-chart" height="220"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let revenueChart = null;
+    let gamesChart = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session || session.role !== 'admin') {
+        window.location.href = 'login.html'; return;
+      }
+
+      const admin = CasinoApp.db.users.getById(session.userId);
+      if (admin) {
+        document.getElementById('sb-name').textContent = admin.firstName + ' ' + admin.lastName;
+        document.getElementById('sb-avatar').textContent = CasinoApp.utils.getInitials(admin.firstName, admin.lastName);
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderKPIs();
+      renderActivity();
+      renderTopUsers();
+      initRevenueChart(7);
+      initGamesChart();
+    });
+
+    function updateClock() {
+      document.getElementById('header-time').textContent =
+        new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderKPIs() {
+      const users = CasinoApp.db.users.getAll().filter(u => u.role !== 'admin');
+      const txns = CasinoApp.db.transactions.getAll();
+      const today = new Date().toDateString();
+
+      const totalUsers = users.length;
+      const activeUsers = users.filter(u => u.status === 'active').length;
+      const newToday = users.filter(u => new Date(u.createdAt).toDateString() === today).length;
+      const totalRev = CasinoApp.db.transactions.totalRevenue();
+      const todayRev = CasinoApp.db.transactions.todayRevenue();
+      const vipCount = CasinoApp.db.users.countVIP();
+      const gamesActive = CasinoApp.db.games.countActive();
+
+      document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon kpi-icon-blue"><i class="fas fa-users"></i></div>
+        <span class="kpi-trend kpi-trend-up"><i class="fas fa-arrow-up"></i>${newToday} hoy</span>
+      </div>
+      <div class="kpi-value">${totalUsers.toLocaleString('es')}</div>
+      <div class="kpi-label">Total de Usuarios</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon kpi-icon-green"><i class="fas fa-user-check"></i></div>
+        <span class="kpi-trend kpi-trend-up"><i class="fas fa-arrow-up"></i>${((activeUsers / totalUsers || 0) * 100).toFixed(0)}%</span>
+      </div>
+      <div class="kpi-value">${activeUsers.toLocaleString('es')}</div>
+      <div class="kpi-label">Usuarios Activos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon kpi-icon-gold"><i class="fas fa-dollar-sign"></i></div>
+        <span class="kpi-trend ${todayRev >= 0 ? 'kpi-trend-up' : 'kpi-trend-down'}">
+          <i class="fas fa-arrow-${todayRev >= 0 ? 'up' : 'down'}"></i>Hoy
+        </span>
+      </div>
+      <div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(totalRev)}</div>
+      <div class="kpi-label">Ingresos Totales</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon kpi-icon-purple"><i class="fas fa-crown"></i></div>
+        <span class="kpi-trend kpi-trend-up"><i class="fas fa-star"></i>${gamesActive} juegos</span>
+      </div>
+      <div class="kpi-value">${vipCount}</div>
+      <div class="kpi-label">Jugadores VIP</div>
+    </div>
+  `;
+    }
+
+    function renderActivity() {
+      const activities = CasinoApp.db.activity.getAll().slice(0, 10);
+      document.getElementById('activity-count').textContent = activities.length + ' eventos';
+      const colorMap = { gold: 'gold', green: 'green', red: 'red', blue: 'blue' };
+      document.getElementById('activity-list').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot activity-dot-${colorMap[a.color] || 'gold'}"></div>
+      <span class="activity-text">${a.message}</span>
+      <span class="activity-time">${CasinoApp.utils.timeAgo(a.createdAt)}</span>
+    </div>
+  `).join('');
+    }
+
+    function renderTopUsers() {
+      const users = CasinoApp.db.users.getAll()
+        .filter(u => u.role !== 'admin')
+        .sort((a, b) => b.totalBets - a.totalBets)
+        .slice(0, 5);
+
+      document.getElementById('top-users-list').innerHTML = users.map((u, i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(201,162,39,0.06);">
+      <div style="width:24px;text-align:center;font-size:0.8rem;color:var(--text-muted);font-weight:700;">${i + 1}</div>
+      <div class="user-avatar" style="background:${CasinoApp.utils.avatarColor(u.firstName)};width:34px;height:34px;">
+        ${CasinoApp.escapeHtml(CasinoApp.utils.getInitials(u.firstName, u.lastName))}
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:0.85rem;font-weight:600;">${CasinoApp.escapeHtml(u.firstName)} ${CasinoApp.escapeHtml(u.lastName)}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">${u.gamesPlayed} partidas</div>
+      </div>
+      ${u.vip ? '<span class="badge badge-gold" style="font-size:0.6rem;">VIP</span>' : ''}
+      <div style="font-size:0.85rem;font-weight:700;color:var(--gold);">${CasinoApp.utils.formatCurrency(u.totalBets)}</div>
+    </div>
+  `).join('');
+    }
+
+
+    function initRevenueChart(days) {
+      const data = CasinoApp.db.transactions.revenueByDay(days);
+      const ctx = document.getElementById('revenue-chart').getContext('2d');
+      if (revenueChart) revenueChart.destroy();
+
+      revenueChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.map(d => d.label),
+          datasets: [{
+            label: 'Ingresos Netos',
+            data: data.map(d => d.revenue),
+            borderColor: '#c9a227',
+            backgroundColor: 'rgba(201,162,39,0.08)',
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#c9a227',
+            pointRadius: 4,
+            pointHoverRadius: 7,
+            borderWidth: 2,
+          }, {
+            label: 'Apuestas',
+            data: data.map(d => d.bets),
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52,152,219,0.05)',
+            tension: 0.4,
+            fill: false,
+            pointRadius: 3,
+            borderWidth: 1.5,
+            borderDash: [4, 4],
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          plugins: { legend: { labels: { color: '#a08860', font: { size: 11 } } } },
+          scales: {
+            x: { grid: { color: 'rgba(201,162,39,0.06)' }, ticks: { color: '#5a5045', font: { size: 10 } } },
+            y: { grid: { color: 'rgba(201,162,39,0.06)' }, ticks: { color: '#5a5045', font: { size: 10 }, callback: v => '$' + v.toLocaleString() } },
+          },
+        },
+      });
+    }
+
+    function updateChart(days, btn) {
+      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      initRevenueChart(days);
+    }
+
+    function initGamesChart() {
+      const games = CasinoApp.db.games.getAll();
+      const txns = CasinoApp.db.transactions.getAll().filter(t => t.type === 'bet' && t.game);
+      const gameData = {};
+      txns.forEach(t => { gameData[t.game] = (gameData[t.game] || 0) + t.amount; });
+
+      const labels = [], values = [], colors = [];
+      const palette = ['#c9a227', '#3498db', '#27ae60', '#9b59b6', '#e74c3c', '#e67e22'];
+      games.forEach((g, i) => {
+        labels.push(g.name);
+        values.push(gameData[g.id] || 0);
+        colors.push(palette[i % palette.length]);
+      });
+
+      const ctx = document.getElementById('games-chart').getContext('2d');
+      if (gamesChart) gamesChart.destroy();
+      gamesChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }] },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#a08860', font: { size: 10 }, padding: 12, boxWidth: 12 } },
+          },
+          cutout: '68%',
+        },
+      });
+    }
+  </script>
+</body>
+
+</html>

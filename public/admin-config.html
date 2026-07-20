@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuración — Admin Atlantic City</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+  <div id="toast-container"></div>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">AC</div>
+        <div class="logo-text"><span class="logo-name">Atlantic City</span><span class="logo-subtitle">Admin
+            Panel</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="admin.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="admin-usuarios.html" class="sidebar-link"><i class="fas fa-users"></i> Usuarios</a>
+          <a href="admin-juegos.html" class="sidebar-link"><i class="fas fa-dice"></i> Juegos</a>
+          <a href="admin-transacciones.html" class="sidebar-link"><i class="fas fa-exchange-alt"></i> Transacciones</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analítica</div>
+          <a href="admin-reportes.html" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reportes</a>
+          <a href="admin-config.html" class="sidebar-link active"><i class="fas fa-cog"></i> Configuración</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+          <div>
+            <div class="sidebar-user-name" id="sb-name">Admin</div>
+            <div class="sidebar-user-role">Administrador</div>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="CasinoApp.auth.logout()"><i class="fas fa-sign-out-alt"></i> Cerrar
+          Sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i
+              class="fas fa-bars"></i></button>
+          <div>
+            <div class="header-page-title">Configuración del Casino</div>
+            <div class="header-breadcrumb">Admin › Configuración</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div style="max-width:800px;">
+          <div class="config-section">
+            <div class="config-section-header">
+              <div class="config-section-icon"><i class="fas fa-building"></i></div>
+              <div>
+                <div class="config-section-title">Información del Casino</div>
+                <div class="config-section-desc">Datos generales del establecimiento</div>
+              </div>
+            </div>
+            <form id="form-general">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Nombre del Casino</label><input id="cfg-name"
+                    type="text" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Moneda</label>
+                  <select id="cfg-currency" class="form-control">
+                    <option value="USD">USD — Dólar americano</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="MXN">MXN — Peso mexicano</option>
+                    <option value="PEN">PEN — Sol peruano</option>
+                  </select>
+                  <option value="PEN">PEN — Sol peruano</option>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Balance de Bienvenida ($)</label><input
+                    id="cfg-default-bal" type="number" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">Edad Mínima</label><input id="cfg-min-age"
+                    type="number" class="form-control" min="18" max="21" /></div>
+              </div>
+              <button type="submit" class="btn btn-gold"><i class="fas fa-save"></i> Guardar Información</button>
+            </form>
+          </div>
+
+          <div class="config-section">
+            <div class="config-section-header">
+              <div class="config-section-icon"><i class="fas fa-sliders-h"></i></div>
+              <div>
+                <div class="config-section-title">Controles del Sistema</div>
+                <div class="config-section-desc">Activa o desactiva funciones del casino en tiempo real</div>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Registro de Nuevos Usuarios</div>
+                <div class="toggle-desc">Permitir que visitantes creen nuevas cuentas</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-registration" onchange="saveToggle('registrationOpen', this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Modo de Mantenimiento</div>
+                <div class="toggle-desc">Bloquea el acceso público al sitio</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-maintenance" onchange="saveToggle('maintenanceMode', this.checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Programa VIP Activo</div>
+                <div class="toggle-desc">Permitir que jugadores acumulen puntos VIP</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-vip" checked
+                  onchange="CasinoApp.toast('Configuración guardada','success')" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Notificaciones por Email</div>
+                <div class="toggle-desc">Enviar emails de bienvenida y alertas de transacción</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-emails" checked
+                  onchange="CasinoApp.toast('Configuración guardada','success')" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Juego Responsable — Límites Obligatorios</div>
+                <div class="toggle-desc">Forzar límites de apuesta diaria en todos los usuarios</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-resp" onchange="CasinoApp.toast('Configuración guardada','success')" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-section-header">
+              <div class="config-section-icon"><i class="fas fa-shield-alt"></i></div>
+              <div>
+                <div class="config-section-title">Seguridad y Acceso</div>
+                <div class="config-section-desc">Configuración de autenticación y seguridad</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Intentos máximos de login</label>
+                <input id="cfg-max-login" type="number" class="form-control" min="3" max="10" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Expiración de sesión (horas)</label>
+                <input type="number" class="form-control" value="24" min="1" max="168" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nueva Contraseña Administrativa</label>
+              <div style="display:flex;gap:10px;">
+                <input id="new-admin-pass" type="password" class="form-control"
+                  placeholder="Nueva contraseña (mín. 8 caracteres)" />
+                <button type="button" class="btn btn-outline" onclick="changeAdminPass()" style="white-space:nowrap;"><i
+                    class="fas fa-key"></i> Cambiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-section-header">
+              <div class="config-section-icon"
+                style="color:#e74c3c;border-color:rgba(231,76,60,0.3);background:rgba(231,76,60,0.1);"><i
+                  class="fas fa-database"></i></div>
+              <div>
+                <div class="config-section-title">Gestión de Datos</div>
+                <div class="config-section-desc">Opciones de exportación y reset del sistema</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="exportAllData()"><i class="fas fa-download"></i> Exportar
+                Todos los Datos</button>
+              <button class="btn btn-outline btn-sm" onclick="showSystemInfo()"><i class="fas fa-info-circle"></i> Info
+                del Sistema</button>
+              <button class="btn btn-red btn-sm" onclick="confirmReset()"><i class="fas fa-exclamation-triangle"></i>
+                Reset de Datos Demo</button>
+            </div>
+
+            <div id="system-info"
+              style="display:none;margin-top:16px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;font-size:0.82rem;font-family:monospace;color:var(--text-secondary);">
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session || session.role !== 'admin') { window.location.href = 'login.html'; return; }
+      const admin = CasinoApp.db.users.getById(session.userId);
+      if (admin) { document.getElementById('sb-name').textContent = admin.firstName; document.getElementById('sb-avatar').textContent = CasinoApp.utils.getInitials(admin.firstName, admin.lastName); }
+      loadConfig();
+    });
+
+    function loadConfig() {
+      const cfg = CasinoApp.db.config.get();
+      document.getElementById('cfg-name').value = cfg.casinoName || 'Atlantic City';
+      document.getElementById('cfg-currency').value = cfg.currency || 'USD';
+      document.getElementById('cfg-default-bal').value = cfg.defaultBalance || 5000;
+      document.getElementById('cfg-min-age').value = cfg.minAge || 18;
+      document.getElementById('cfg-max-login').value = cfg.maxLoginAttempts || 5;
+      document.getElementById('cfg-registration').checked = cfg.registrationOpen !== false;
+      document.getElementById('cfg-maintenance').checked = cfg.maintenanceMode === true;
+    }
+
+    document.getElementById('form-general').addEventListener('submit', function (e) {
+      e.preventDefault();
+      CasinoApp.db.config.update({
+        casinoName: document.getElementById('cfg-name').value.trim(),
+        currency: document.getElementById('cfg-currency').value,
+        defaultBalance: parseFloat(document.getElementById('cfg-default-bal').value) || 5000,
+        minAge: parseInt(document.getElementById('cfg-min-age').value) || 18,
+        maxLoginAttempts: parseInt(document.getElementById('cfg-max-login').value) || 5,
+      });
+      CasinoApp.toast('Configuración guardada correctamente', 'success');
+    });
+
+    function saveToggle(key, value) {
+      CasinoApp.db.config.update({ [key]: value });
+      CasinoApp.toast(`${key === 'maintenanceMode' ? 'Modo mantenimiento' : 'Registro'} ${value ? 'activado' : 'desactivado'}`, 'info');
+    }
+
+    function changeAdminPass() {
+      const newPass = document.getElementById('new-admin-pass').value;
+      if (newPass.length < 8) { CasinoApp.toast('La contraseña debe tener mínimo 8 caracteres', 'error'); return; }
+      const session = CasinoApp.auth.getSession();
+      CasinoApp.db.users.update(session.userId, { password: newPass });
+      document.getElementById('new-admin-pass').value = '';
+      CasinoApp.toast('Contraseña administrativa actualizada', 'success');
+    }
+
+    function exportAllData() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        users: CasinoApp.db.users.getAll(),
+        transactions: CasinoApp.db.transactions.getAll(),
+        games: CasinoApp.db.games.getAll(),
+        config: CasinoApp.db.config.get(),
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'atlantic_city_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      CasinoApp.toast('Backup exportado exitosamente', 'success');
+    }
+
+    function showSystemInfo() {
+      const info = document.getElementById('system-info');
+      if (info.style.display !== 'none') { info.style.display = 'none'; return; }
+      const users = CasinoApp.db.users.getAll();
+      const txns = CasinoApp.db.transactions.getAll();
+      const games = CasinoApp.db.games.getAll();
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('ac_'));
+      const size = keys.reduce((s, k) => s + (localStorage.getItem(k) || '').length, 0);
+
+      info.style.display = 'block';
+      info.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>Sistema: Atlantic City Casino v1.0</div> 
+      <div>Entorno: Frontend-only (localStorage)</div>
+      <div>Usuarios: ${users.length}</div>
+      <div>Transacciones: ${txns.length}</div>
+      <div>Juegos: ${games.length}</div>
+      <div>Almacenamiento: ${(size / 1024).toFixed(2)} KB</div>
+      <div>Generado: ${new Date().toLocaleString('es')}</div>
+      <div>Sesión: ${CasinoApp.auth.getSession()?.userId}</div>
+    </div>
+  `;
+    }
+
+    function confirmReset() {
+      if (!confirm('⚠️ ADVERTENCIA: Esto eliminará todos los datos demo y reiniciará el sistema. ¿Continuar?')) return;
+      ['ac_users', 'ac_transactions', 'ac_games', 'ac_activity', 'ac_config'].forEach(k => localStorage.removeItem(k));
+      CasinoApp.toast('Sistema reiniciado. Recargando...', 'info');
+      setTimeout(() => window.location.reload(), 1500);
+    }
+  </script>
+</body>
+
+</html>

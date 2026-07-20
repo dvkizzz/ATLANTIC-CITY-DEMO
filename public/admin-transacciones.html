@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transacciones — Admin Atlantic City</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+  <div id="toast-container"></div>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">AC</div>
+        <div class="logo-text"><span class="logo-name">Atlantic City</span><span class="logo-subtitle">Admin
+            Panel</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="admin.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="admin-usuarios.html" class="sidebar-link"><i class="fas fa-users"></i> Usuarios</a>
+          <a href="admin-juegos.html" class="sidebar-link"><i class="fas fa-dice"></i> Juegos</a>
+          <a href="admin-transacciones.html" class="sidebar-link active"><i class="fas fa-exchange-alt"></i>
+            Transacciones</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analítica</div>
+          <a href="admin-reportes.html" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reportes</a>
+          <a href="admin-config.html" class="sidebar-link"><i class="fas fa-cog"></i> Configuración</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+          <div>
+            <div class="sidebar-user-name" id="sb-name">Admin</div>
+            <div class="sidebar-user-role">Administrador</div>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="CasinoApp.auth.logout()"><i class="fas fa-sign-out-alt"></i> Cerrar
+          Sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i
+              class="fas fa-bars"></i></button>
+          <div>
+            <div class="header-page-title">Historial de Transacciones</div>
+            <div class="header-breadcrumb">Admin › Transacciones</div>
+          </div>
+        </div>
+        <div class="admin-header-right">
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><i class="fas fa-download"></i> Exportar
+            CSV</button>
+        </div>
+      </header>
+
+      <div class="content-area">
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="txn-kpis"></div>
+
+        <div class="toolbar" style="margin-bottom:20px;">
+          <div class="search-box" style="max-width:280px;">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" id="txn-search" placeholder="Buscar usuario..."
+              oninput="renderTxns()" />
+          </div>
+          <select class="form-control filter-select" id="txn-type" onchange="renderTxns()">
+            <option value="">Todos los tipos</option>
+            <option value="deposit">Depósitos</option>
+            <option value="withdrawal">Retiros</option>
+            <option value="bet">Apuestas</option>
+            <option value="win">Ganancias</option>
+          </select>
+          <input type="date" class="form-control filter-select" id="txn-date" onchange="renderTxns()"
+            style="max-width:160px;" />
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('txn-date').value='';renderTxns();"><i
+              class="fas fa-times"></i> Limpiar</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Juego</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="txns-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;font-size:0.8rem;color:var(--text-secondary);" id="txn-count"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session || session.role !== 'admin') { window.location.href = 'login.html'; return; }
+      const admin = CasinoApp.db.users.getById(session.userId);
+      if (admin) { document.getElementById('sb-name').textContent = admin.firstName; document.getElementById('sb-avatar').textContent = CasinoApp.utils.getInitials(admin.firstName, admin.lastName); }
+      renderKPIs();
+      renderTxns();
+    });
+
+    function renderKPIs() {
+      const txns = CasinoApp.db.transactions.getAll();
+      const deposits = txns.filter(t => t.type === 'deposit').reduce((s, t) => s + t.amount, 0);
+      const withdrawals = txns.filter(t => t.type === 'withdrawal').reduce((s, t) => s + t.amount, 0);
+      const bets = txns.filter(t => t.type === 'bet').reduce((s, t) => s + t.amount, 0);
+      const wins = txns.filter(t => t.type === 'win').reduce((s, t) => s + t.amount, 0);
+
+      document.getElementById('txn-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-green"><i class="fas fa-arrow-down"></i></div></div><div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(deposits)}</div><div class="kpi-label">Total Depósitos</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-red"><i class="fas fa-arrow-up"></i></div></div><div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(withdrawals)}</div><div class="kpi-label">Total Retiros</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-blue"><i class="fas fa-dice"></i></div></div><div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(bets)}</div><div class="kpi-label">Total Apostado</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-gold"><i class="fas fa-trophy"></i></div></div><div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(bets - wins)}</div><div class="kpi-label">Ingreso Neto</div></div>
+  `;
+    }
+
+    function renderTxns() {
+      const search = document.getElementById('txn-search').value.toLowerCase();
+      const type = document.getElementById('txn-type').value;
+      const date = document.getElementById('txn-date').value;
+
+      const users = CasinoApp.db.users.getAll();
+      let txns = CasinoApp.db.transactions.getAll();
+
+      if (type) txns = txns.filter(t => t.type === type);
+      if (date) txns = txns.filter(t => t.createdAt.startsWith(date));
+      if (search) {
+        txns = txns.filter(t => {
+          const u = users.find(u => u.id === t.userId);
+          return u && (u.firstName + ' ' + u.lastName + ' ' + u.email).toLowerCase().includes(search);
+        });
+      }
+
+      document.getElementById('txn-count').textContent = `Mostrando ${txns.length} transacción(es)`;
+      const typeIcon = { deposit: 'fa-arrow-down', withdrawal: 'fa-arrow-up', bet: 'fa-dice', win: 'fa-trophy' };
+      const typeColor = { deposit: '#27ae60', withdrawal: '#e74c3c', bet: '#3498db', win: '#c9a227' };
+
+      document.getElementById('txns-tbody').innerHTML = txns.length === 0
+        ? `<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox"></i><p>No hay transacciones</p></div></td></tr>`
+        : txns.map(t => {
+          const u = users.find(u => u.id === t.userId);
+          const uName = u ? u.firstName + ' ' + u.lastName : 'Usuario eliminado';
+          const isPositive = t.type === 'win' || t.type === 'deposit';
+          return `
+          <tr>
+            <td style="font-size:0.75rem;color:var(--text-muted);font-family:monospace;">${t.id.slice(0, 12)}...</td>
+            <td>
+              <div class="user-cell">
+                ${u ? `<div class="user-avatar" style="width:30px;height:30px;border-radius:8px;font-size:0.7rem;background:${CasinoApp.utils.avatarColor(u.firstName)}">${CasinoApp.utils.getInitials(u.firstName, u.lastName)}</div>` : '<i class="fas fa-user-slash" style="opacity:0.4;width:30px;text-align:center;"></i>'}
+                <div><div class="user-name" style="font-size:0.85rem;">${uName}</div>${u ? `<div class="user-email">${u.email}</div>` : ''}</div>
+              </div>
+            </td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;color:${typeColor[t.type]};">
+                <i class="fas ${typeIcon[t.type] || 'fa-circle'}"></i>
+                ${CasinoApp.utils.transactionLabel(t.type)}
+              </span>
+            </td>
+            <td style="font-weight:700;color:${isPositive ? '#27ae60' : 'inherit'};">
+              ${isPositive ? '+' : '−'}${CasinoApp.utils.formatCurrency(t.amount)}
+            </td>
+            <td style="font-size:0.82rem;color:var(--text-secondary);">${t.game || '—'}</td>
+            <td><span class="badge badge-green">● Completado</span></td>
+            <td style="font-size:0.8rem;color:var(--text-muted);">${CasinoApp.utils.formatDateTime(t.createdAt)}</td>
+          </tr>
+        `;
+        }).join('');
+    }
+
+    function exportCSV() {
+      const txns = CasinoApp.db.transactions.getAll();
+      const users = CasinoApp.db.users.getAll();
+      const headers = ['ID', 'Usuario', 'Email', 'Tipo', 'Monto', 'Juego', 'Fecha'];
+      const rows = txns.map(t => {
+        const u = users.find(u => u.id === t.userId);
+        return [t.id, u ? u.firstName + ' ' + u.lastName : '', u ? u.email : '', t.type, t.amount, t.game || '', t.createdAt];
+      });
+      const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'atlantic_city_transacciones_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      CasinoApp.toast('Exportación completada', 'success');
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Juegos — Admin Atlantic City</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+  <div id="toast-container"></div>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">AC</div>
+        <div class="logo-text"><span class="logo-name">Atlantic City</span><span class="logo-subtitle">Admin
+            Panel</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="admin.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="admin-usuarios.html" class="sidebar-link"><i class="fas fa-users"></i> Usuarios</a>
+          <a href="admin-juegos.html" class="sidebar-link active"><i class="fas fa-dice"></i> Juegos</a>
+          <a href="admin-transacciones.html" class="sidebar-link"><i class="fas fa-exchange-alt"></i> Transacciones</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analítica</div>
+          <a href="admin-reportes.html" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reportes</a>
+          <a href="admin-config.html" class="sidebar-link"><i class="fas fa-cog"></i> Configuración</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+          <div>
+            <div class="sidebar-user-name" id="sb-name">Admin</div>
+            <div class="sidebar-user-role">Administrador</div>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="CasinoApp.auth.logout()"><i class="fas fa-sign-out-alt"></i> Cerrar
+          Sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i
+              class="fas fa-bars"></i></button>
+          <div>
+            <div class="header-page-title">Gestión de Juegos</div>
+            <div class="header-breadcrumb">Admin › Juegos</div>
+          </div>
+        </div>
+        <div class="admin-header-right">
+          <button class="btn btn-gold btn-sm" onclick="openGameModal()"><i class="fas fa-plus"></i> Nuevo Juego</button>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;" id="game-kpis"></div>
+
+        <div class="section-title-row">
+          <h2><i class="fas fa-dice" style="color:var(--gold);margin-right:8px;"></i>Juegos</h2>
+          <select class="form-control filter-select" id="cat-filter" onchange="renderGames()">
+            <option value="">Todas las categorías</option>
+            <option value="Mesa">Mesa</option>
+            <option value="Slots">Slots</option>
+          </select>
+        </div>
+
+        <div id="games-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-game" style="display:none;" class="modal-backdrop" onclick="if(event.target===this)closeGameModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-game-title" style="font-size:1.2rem;">Nuevo Juego</h3>
+        </div>
+        <button class="modal-close" onclick="closeGameModal()">×</button>
+      </div>
+      <form id="game-form" novalidate>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nombre del Juego</label><input id="g-name" type="text"
+              class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Ícono (emoji)</label><input id="g-icon" type="text"
+              class="form-control" placeholder="🎲" required /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Descripción</label><input id="g-desc" type="text"
+            class="form-control" /></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <select id="g-category" class="form-control">
+              <option value="Mesa">Mesa</option>
+              <option value="Slots">Slots</option>
+              <option value="Poker">Poker</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">RTP (%)</label><input id="g-rtp" type="number"
+              class="form-control" step="0.1" min="85" max="100" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Apuesta Mínima ($)</label><input id="g-min" type="number"
+              class="form-control" /></div>
+          <div class="form-group"><label class="form-label">Apuesta Máxima ($)</label><input id="g-max" type="number"
+              class="form-control" /></div>
+        </div>
+        <span class="form-error" id="g-err"></span>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="submit" class="btn btn-gold" style="flex:1;"><i class="fas fa-save"></i> Guardar</button>
+          <button type="button" class="btn btn-ghost" onclick="closeGameModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let editingGameId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session || session.role !== 'admin') { window.location.href = 'login.html'; return; }
+      const admin = CasinoApp.db.users.getById(session.userId);
+      if (admin) { document.getElementById('sb-name').textContent = admin.firstName; document.getElementById('sb-avatar').textContent = CasinoApp.utils.getInitials(admin.firstName, admin.lastName); }
+      renderGameKPIs();
+      renderGames();
+    });
+
+    function renderGameKPIs() {
+      const games = CasinoApp.db.games.getAll();
+      const txns = CasinoApp.db.transactions.getAll().filter(t => t.game);
+      const totalBets = txns.filter(t => t.type === 'bet').reduce((s, t) => s + t.amount, 0);
+      const active = games.filter(g => g.active).length;
+      const totalPlayers = games.reduce((s, g) => s + g.players, 0);
+
+      document.getElementById('game-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-blue"><i class="fas fa-dice"></i></div></div><div class="kpi-value">${games.length}</div><div class="kpi-label">Total Juegos</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-green"><i class="fas fa-play-circle"></i></div></div><div class="kpi-value">${active}</div><div class="kpi-label">Activos</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-gold"><i class="fas fa-dollar-sign"></i></div></div><div class="kpi-value" style="font-size:1.4rem;">${CasinoApp.utils.formatCurrency(totalBets)}</div><div class="kpi-label">Total Apostado</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-purple"><i class="fas fa-users"></i></div></div><div class="kpi-value">${totalPlayers.toLocaleString('es')}</div><div class="kpi-label">Jugadores Totales</div></div>
+  `;
+    }
+
+    function renderGames() {
+      const catFilter = document.getElementById('cat-filter').value;
+      let games = CasinoApp.db.games.getAll();
+      if (catFilter) games = games.filter(g => g.category === catFilter);
+
+      const txns = CasinoApp.db.transactions.getAll().filter(t => t.type === 'bet' && t.game);
+      const gameRevMap = {};
+      txns.forEach(t => { gameRevMap[t.game] = (gameRevMap[t.game] || 0) + t.amount; });
+
+      document.getElementById('games-list').innerHTML = games.map(g => `
+    <div class="game-admin-card">
+      <div class="game-admin-icon" style="background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.2);">${g.icon}</div>
+      <div class="game-admin-info" style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="game-admin-name">${CasinoApp.escapeHtml(g.name)}</span>
+          <span class="badge badge-gray" style="font-size:0.65rem;">${CasinoApp.escapeHtml(g.category)}</span>
+          <span class="badge ${g.active ? 'badge-green' : 'badge-red'}" style="font-size:0.65rem;">${g.active ? '● Activo' : '● Inactivo'}</span>
+        </div>
+        <div class="game-admin-meta" style="margin-top:6px;display:flex;gap:16px;flex-wrap:wrap;">
+          <span><i class="fas fa-dollar-sign" style="opacity:0.5;"></i> Min: $${g.minBet} — Max: $${g.maxBet.toLocaleString()}</span>
+          <span><i class="fas fa-percentage" style="opacity:0.5;"></i> RTP: ${g.rtp}%</span>
+          <span><i class="fas fa-users" style="opacity:0.5;"></i> ${g.players.toLocaleString('es')} jugadores</span>
+          <span style="color:var(--gold);font-weight:600;"><i class="fas fa-coins" style="opacity:0.7;"></i> ${CasinoApp.utils.formatCurrency(gameRevMap[g.id] || 0)} apostado</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">${CasinoApp.escapeHtml(g.description)}</p>
+      </div>
+      <div class="game-admin-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openGameModal('${g.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn ${g.active ? 'btn-red' : 'btn-gold'} btn-sm" onclick="toggleGame('${g.id}')">
+          <i class="fas fa-${g.active ? 'pause' : 'play'}"></i> ${g.active ? 'Desactivar' : 'Activar'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function toggleGame(id) {
+      const g = CasinoApp.db.games.getById(id);
+      CasinoApp.db.games.update(id, { active: !g.active });
+      renderGames(); renderGameKPIs();
+      CasinoApp.toast(`Juego ${!g.active ? 'activado' : 'desactivado'}`, !g.active ? 'success' : 'error');
+    }
+
+    function openGameModal(id) {
+      editingGameId = id || null;
+      document.getElementById('modal-game-title').textContent = id ? 'Editar Juego' : 'Nuevo Juego';
+      document.getElementById('g-err').textContent = '';
+      if (id) {
+        const g = CasinoApp.db.games.getById(id);
+        document.getElementById('g-name').value = g.name;
+        document.getElementById('g-icon').value = g.icon;
+        document.getElementById('g-desc').value = g.description;
+        document.getElementById('g-category').value = g.category;
+        document.getElementById('g-rtp').value = g.rtp;
+        document.getElementById('g-min').value = g.minBet;
+        document.getElementById('g-max').value = g.maxBet;
+      } else {
+        document.getElementById('game-form').reset();
+      }
+      document.getElementById('modal-game').style.display = 'flex';
+    }
+
+    document.getElementById('game-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('g-name').value.trim();
+      const icon = document.getElementById('g-icon').value.trim();
+      const minBet = parseFloat(document.getElementById('g-min').value);
+      const maxBet = parseFloat(document.getElementById('g-max').value);
+      const rtp = parseFloat(document.getElementById('g-rtp').value);
+      if (!name || !icon || !minBet || !maxBet) { document.getElementById('g-err').textContent = 'Completa todos los campos'; return; }
+      if (minBet >= maxBet) { document.getElementById('g-err').textContent = 'El mínimo debe ser menor que el máximo'; return; }
+
+      const data = {
+        name, icon,
+        description: document.getElementById('g-desc').value.trim(),
+        category: document.getElementById('g-category').value,
+        rtp, minBet, maxBet,
+      };
+      if (editingGameId) {
+        CasinoApp.db.games.update(editingGameId, data);
+        CasinoApp.toast('Juego actualizado', 'success');
+      } else {
+        CasinoApp.db.games.getAll();
+        const all = JSON.parse(localStorage.getItem('ac_games') || '[]');
+        all.push({ id: CasinoApp.utils.generateId('g'), ...data, active: true, players: 0 });
+        localStorage.setItem('ac_games', JSON.stringify(all));
+        CasinoApp.toast('Juego creado exitosamente', 'success');
+      }
+      closeGameModal();
+      renderGames(); renderGameKPIs();
+    });
+
+    function closeGameModal() { document.getElementById('modal-game').style.display = 'none'; }
+  </script>
+</body>
+
+</html>

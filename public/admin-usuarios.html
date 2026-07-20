@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Usuarios — Admin Atlantic City</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">AC</div>
+        <div class="logo-text"><span class="logo-name">Atlantic City</span><span class="logo-subtitle">Admin
+            Panel</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="admin.html" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+          <a href="admin-usuarios.html" class="sidebar-link active"><i class="fas fa-users"></i> Usuarios</a>
+          <a href="admin-juegos.html" class="sidebar-link"><i class="fas fa-dice"></i> Juegos</a>
+          <a href="admin-transacciones.html" class="sidebar-link"><i class="fas fa-exchange-alt"></i> Transacciones</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analítica</div>
+          <a href="admin-reportes.html" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reportes</a>
+          <a href="admin-config.html" class="sidebar-link"><i class="fas fa-cog"></i> Configuración</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sb-avatar">A</div>
+          <div>
+            <div class="sidebar-user-name" id="sb-name">Admin</div>
+            <div class="sidebar-user-role">Administrador</div>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="CasinoApp.auth.logout()"><i class="fas fa-sign-out-alt"></i> Cerrar
+          Sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="admin-header">
+        <div class="admin-header-left">
+          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i
+              class="fas fa-bars"></i></button>
+          <div>
+            <div class="header-page-title">Gestión de Usuarios</div>
+            <div class="header-breadcrumb">Admin › Usuarios</div>
+          </div>
+        </div>
+        <div class="admin-header-right">
+          <button class="btn btn-gold btn-sm" onclick="openNewUserModal()"><i class="fas fa-plus"></i> Nuevo
+            Usuario</button>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="user-kpis"></div>
+
+        <div class="toolbar">
+          <div class="search-box" style="max-width:340px;">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" id="search-users" placeholder="Buscar por nombre o email..."
+              oninput="filterUsers()" />
+          </div>
+          <select class="form-control filter-select" id="filter-status" onchange="filterUsers()">
+            <option value="">Todos los estados</option>
+            <option value="active">Activos</option>
+            <option value="suspended">Suspendidos</option>
+          </select>
+          <select class="form-control filter-select" id="filter-vip" onchange="filterUsers()">
+            <option value="">Todos</option>
+            <option value="true">Solo VIP</option>
+            <option value="false">No VIP</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="renderUsers()"><i class="fas fa-sync"></i> Actualizar</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Estado</th>
+                <th>Balance</th>
+                <th>Total Apostado</th>
+                <th>Partidas</th>
+                <th>Registro</th>
+                <th>VIP</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;font-size:0.8rem;color:var(--text-secondary);" id="users-count"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-user" style="display:none;" class="modal-backdrop"
+    onclick="if(event.target===this)closeModal('modal-user')">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-user-title" style="font-size:1.2rem;margin-bottom:4px;">Detalle de Usuario</h3>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+      </div>
+      <div id="modal-user-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-balance" style="display:none;" class="modal-backdrop"
+    onclick="if(event.target===this)closeModal('modal-balance')">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.2rem;">Ajustar Saldo</h3>
+          <p id="bal-user-name" style="font-size:0.82rem;color:var(--text-secondary);"></p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-balance')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nuevo Saldo (USD)</label>
+        <input id="new-balance" type="number" class="form-control" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Razón del ajuste</label>
+        <input id="balance-reason" type="text" class="form-control" placeholder="Ej: Ajuste manual, bono especial..." />
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-gold" onclick="confirmBalanceUpdate()" style="flex:1;"><i class="fas fa-save"></i>
+          Guardar Cambios</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-balance')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-new-user" style="display:none;" class="modal-backdrop"
+    onclick="if(event.target===this)closeModal('modal-new-user')">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.2rem;">Agregar Usuario</h3>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">Crear cuenta manualmente</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-new-user')">×</button>
+      </div>
+      <form id="new-user-form" novalidate>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nombre</label><input id="nu-first" type="text"
+              class="form-control" /></div>
+          <div class="form-group"><label class="form-label">Apellido</label><input id="nu-last" type="text"
+              class="form-control" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input id="nu-email" type="email"
+            class="form-control" /></div>
+        <div class="form-group"><label class="form-label">Contraseña</label><input id="nu-pass" type="text"
+            class="form-control" placeholder="Se mostrará al jugador" /></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Balance Inicial</label>
+            <input id="nu-balance" type="number" class="form-control" value="5000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select id="nu-status" class="form-control">
+              <option value="active">Activo</option>
+              <option value="suspended">Suspendido</option>
+            </select>
+          </div>
+        </div>
+        <span class="form-error" id="nu-err"></span>
+        <button type="submit" class="btn btn-gold btn-full" style="margin-top:8px;"><i class="fas fa-user-plus"></i>
+          Crear Usuario</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let editingUserId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = CasinoApp.auth.getSession();
+      if (!session || session.role !== 'admin') { window.location.href = 'login.html'; return; }
+      const admin = CasinoApp.db.users.getById(session.userId);
+      if (admin) { document.getElementById('sb-name').textContent = admin.firstName; document.getElementById('sb-avatar').textContent = CasinoApp.utils.getInitials(admin.firstName, admin.lastName); }
+      renderUserKPIs();
+      renderUsers();
+    });
+
+    function renderUserKPIs() {
+      const users = CasinoApp.db.users.getAll().filter(u => u.role !== 'admin');
+      const total = users.length;
+      const active = users.filter(u => u.status === 'active').length;
+      const suspended = users.filter(u => u.status === 'suspended').length;
+      const vip = users.filter(u => u.vip).length;
+      document.getElementById('user-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-blue"><i class="fas fa-users"></i></div></div><div class="kpi-value">${total}</div><div class="kpi-label">Total Usuarios</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-green"><i class="fas fa-user-check"></i></div></div><div class="kpi-value">${active}</div><div class="kpi-label">Activos</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-red"><i class="fas fa-user-slash"></i></div></div><div class="kpi-value">${suspended}</div><div class="kpi-label">Suspendidos</div></div>
+    <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon kpi-icon-gold"><i class="fas fa-crown"></i></div></div><div class="kpi-value">${vip}</div><div class="kpi-label">VIP</div></div>
+  `;
+    }
+
+    function renderUsers(usersToShow) {
+      const search = document.getElementById('search-users').value.toLowerCase();
+      const status = document.getElementById('filter-status').value;
+      const vipF = document.getElementById('filter-vip').value;
+
+      let users = (usersToShow || CasinoApp.db.users.getAll()).filter(u => u.role !== 'admin');
+      if (search) users = users.filter(u =>
+        (u.firstName + ' ' + u.lastName).toLowerCase().includes(search) || u.email.toLowerCase().includes(search));
+      if (status) users = users.filter(u => u.status === status);
+      if (vipF !== '') users = users.filter(u => String(u.vip) === vipF);
+
+      document.getElementById('users-count').textContent = `Mostrando ${users.length} usuario(s)`;
+      document.getElementById('users-tbody').innerHTML = users.length === 0
+        ? `<tr><td colspan="8"><div class="empty-state"><i class="fas fa-inbox"></i><p>No se encontraron usuarios</p></div></td></tr>`
+        : users.map(u => `
+      <tr>
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar" style="background:${CasinoApp.utils.avatarColor(u.firstName)}">${CasinoApp.escapeHtml(CasinoApp.utils.getInitials(u.firstName, u.lastName))}</div>
+            <div>
+              <div class="user-name">${CasinoApp.escapeHtml(u.firstName)} ${CasinoApp.escapeHtml(u.lastName)}</div>
+              <div class="user-email">${CasinoApp.escapeHtml(u.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td>${CasinoApp.utils.statusBadge(u.status)}</td>
+        <td style="font-weight:700;color:var(--gold);">${CasinoApp.utils.formatCurrency(u.balance)}</td>
+        <td>${CasinoApp.utils.formatCurrency(u.totalBets)}</td>
+        <td>${u.gamesPlayed.toLocaleString('es')}</td>
+        <td style="font-size:0.8rem;color:var(--text-muted);">${CasinoApp.utils.formatDate(u.createdAt)}</td>
+        <td>${u.vip ? '<span class="badge badge-gold">⭐ VIP</span>' : '<span class="badge badge-gray">Normal</span>'}</td>
+        <td>
+          <div class="table-actions">
+            <button class="btn btn-ghost btn-sm" onclick="viewUser('${u.id}')" title="Ver detalles"><i class="fas fa-eye"></i></button>
+            <button class="btn btn-ghost btn-sm" onclick="openBalanceModal('${u.id}')" title="Ajustar saldo"><i class="fas fa-dollar-sign"></i></button>
+            <button class="btn btn-ghost btn-sm ${u.status === 'active' ? 'btn-red' : 'btn-gold'}" onclick="toggleStatus('${u.id}')" title="${u.status === 'active' ? 'Suspender' : 'Activar'}">
+              <i class="fas fa-${u.status === 'active' ? 'ban' : 'check'}"></i>
+            </button>
+            <button class="btn btn-red btn-sm" onclick="deleteUser('${u.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+    }
+
+    function filterUsers() { renderUsers(); }
+
+    function viewUser(id) {
+      const u = CasinoApp.db.users.getById(id);
+      if (!u) return;
+      const txns = CasinoApp.db.transactions.getByUser(id);
+      document.getElementById('modal-user-title').textContent = u.firstName + ' ' + u.lastName;
+      document.getElementById('modal-user-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+      <div class="user-avatar" style="width:56px;height:56px;border-radius:14px;font-size:1.3rem;background:${CasinoApp.utils.avatarColor(u.firstName)}">
+        ${CasinoApp.utils.getInitials(u.firstName, u.lastName)}
+      </div>
+      <div>
+        <h4 style="font-size:1rem;margin-bottom:4px;">${CasinoApp.escapeHtml(u.firstName)} ${CasinoApp.escapeHtml(u.lastName)}</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);">${CasinoApp.escapeHtml(u.email)}</p>
+        <div style="display:flex;gap:6px;margin-top:6px;">${CasinoApp.utils.statusBadge(u.status)} ${u.vip ? '<span class="badge badge-gold">⭐ VIP</span>' : ''}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      ${[
+          ['Balance', CasinoApp.utils.formatCurrency(u.balance)],
+          ['Total Depositado', CasinoApp.utils.formatCurrency(u.totalDeposits)],
+          ['Total Retirado', CasinoApp.utils.formatCurrency(u.totalWithdrawals)],
+          ['Total Apostado', CasinoApp.utils.formatCurrency(u.totalBets)],
+          ['Total Ganado', CasinoApp.utils.formatCurrency(u.totalWins)],
+          ['Partidas', u.gamesPlayed],
+          ['Registro', CasinoApp.utils.formatDate(u.createdAt)],
+          ['Último login', u.lastLogin ? CasinoApp.utils.formatDate(u.lastLogin) : 'N/A'],
+        ].map(([l, v]) => `
+        <div style="background:var(--bg-surface);border-radius:var(--radius-md);padding:12px;">
+          <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">${l}</div>
+          <div style="font-weight:600;font-size:0.9rem;">${v}</div>
+        </div>
+      `).join('')}
+    </div>
+    <h4 style="font-size:0.9rem;margin-bottom:12px;">Últimas Transacciones</h4>
+    ${txns.slice(0, 5).map(t => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(201,162,39,0.05);font-size:0.82rem;">
+        <span style="color:var(--text-secondary);">${CasinoApp.utils.transactionLabel(t.type)}${t.game ? ' — ' + t.game : ''}</span>
+        <span style="font-weight:600;color:${t.type === 'win' || t.type === 'deposit' ? '#27ae60' : 'inherit'}">${t.type === 'win' || t.type === 'deposit' ? '+' : '−'}${CasinoApp.utils.formatCurrency(t.amount)}</span>
+      </div>
+    `).join('') || '<p style="color:var(--text-muted);font-size:0.82rem;">Sin transacciones</p>'}
+  `;
+      document.getElementById('modal-user').style.display = 'flex';
+    }
+
+    let balanceUserId = null;
+    function openBalanceModal(id) {
+      balanceUserId = id;
+      const u = CasinoApp.db.users.getById(id);
+      document.getElementById('bal-user-name').textContent = u.firstName + ' ' + u.lastName + ' — Balance actual: ' + CasinoApp.utils.formatCurrency(u.balance);
+      document.getElementById('new-balance').value = u.balance;
+      document.getElementById('balance-reason').value = '';
+      document.getElementById('modal-balance').style.display = 'flex';
+    }
+
+    function confirmBalanceUpdate() {
+      const amount = parseFloat(document.getElementById('new-balance').value);
+      if (isNaN(amount) || amount < 0) { CasinoApp.toast('Monto inválido', 'error'); return; }
+      CasinoApp.db.users.update(balanceUserId, { balance: amount });
+      CasinoApp.db.transactions.add({
+        id: CasinoApp.utils.generateId('txn'),
+        userId: balanceUserId,
+        type: 'deposit',
+        amount,
+        game: null,
+        status: 'completed',
+        createdAt: new Date().toISOString(),
+      });
+      closeModal('modal-balance');
+      renderUsers();
+      renderUserKPIs();
+      CasinoApp.toast('Saldo actualizado correctamente', 'success');
+    }
+
+    function toggleStatus(id) {
+      const u = CasinoApp.db.users.getById(id);
+      const newStatus = u.status === 'active' ? 'suspended' : 'active';
+      CasinoApp.db.users.update(id, { status: newStatus });
+      renderUsers();
+      renderUserKPIs();
+      CasinoApp.toast(`Usuario ${newStatus === 'active' ? 'activado' : 'suspendido'}`, newStatus === 'active' ? 'success' : 'error');
+    }
+
+    function deleteUser(id) {
+      if (!confirm('¿Estás seguro de eliminar este usuario? Esta acción no se puede deshacer.')) return;
+      CasinoApp.db.users.remove(id);
+      renderUsers();
+      renderUserKPIs();
+      CasinoApp.toast('Usuario eliminado', 'error');
+    }
+
+    function openNewUserModal() { document.getElementById('modal-new-user').style.display = 'flex'; }
+
+    document.getElementById('new-user-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const first = document.getElementById('nu-first').value.trim();
+      const last = document.getElementById('nu-last').value.trim();
+      const email = document.getElementById('nu-email').value.trim();
+      const pass = document.getElementById('nu-pass').value;
+      const balance = parseFloat(document.getElementById('nu-balance').value) || 5000;
+      const status = document.getElementById('nu-status').value;
+
+      if (!first || !last || !email || !pass) { document.getElementById('nu-err').textContent = 'Todos los campos son requeridos'; return; }
+      if (CasinoApp.db.users.getByEmail(email)) { document.getElementById('nu-err').textContent = 'El email ya existe'; return; }
+
+      CasinoApp.db.users.add({
+        id: CasinoApp.utils.generateId('user'),
+        firstName: first, lastName: last, email, password: pass,
+        role: 'user', balance, status, vip: false, birthDate: '',
+        createdAt: new Date().toISOString(), lastLogin: null,
+        totalDeposits: balance, totalWithdrawals: 0, totalBets: 0, totalWins: 0, gamesPlayed: 0,
+      });
+      closeModal('modal-new-user');
+      renderUsers(); renderUserKPIs();
+      CasinoApp.toast('Usuario creado exitosamente', 'success');
+    });
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlantic City Casino — Donde la Fortuna te Espera</title>
+  <meta name="description"
+    content="Atlantic City Casino: el destino de entretenimiento premium con Blackjack, Ruleta, Poker y más. Regístrate y recibe $5,000 de bono de bienvenida." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+  <canvas id="particles-canvas"></canvas>
+
+  <div id="toast-container"></div>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon">AC</div>
+          <div class="logo-text">
+            <span class="logo-name">Atlantic City</span>
+            <span class="logo-subtitle">Casino & Resort</span>
+          </div>
+        </a>
+
+        <div class="nav-links">
+          <a href="#games" class="nav-link">Juegos</a>
+          <a href="#features" class="nav-link">Beneficios</a>
+          <a href="#register" class="nav-link">Registro</a>
+          <a href="#contact" class="nav-link">Contacto</a>
+        </div>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-outline btn-sm">Iniciar Sesión</a>
+          <a href="#register" class="btn btn-gold btn-sm">Regístrate Gratis</a>
+          <button class="nav-mobile-btn" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="mobile-menu"
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(7,7,9,0.97); z-index:200; padding:24px; flex-direction:column; gap:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px;">
+      <div class="logo-name" style="font-family:var(--font-serif); font-size:1.3rem; color:var(--gold);">Atlantic City
+      </div>
+      <button onclick="toggleMobileMenu()"
+        style="background:none;border:none;color:var(--gold);font-size:1.5rem;cursor:pointer;"><i
+          class="fas fa-times"></i></button>
+    </div>
+    <a href="#games" class="nav-link" style="font-size:1.1rem;padding:14px;" onclick="toggleMobileMenu()">🎲 Juegos</a>
+    <a href="#features" class="nav-link" style="font-size:1.1rem;padding:14px;" onclick="toggleMobileMenu()">⭐
+      Beneficios</a>
+    <a href="#register" class="nav-link" style="font-size:1.1rem;padding:14px;" onclick="toggleMobileMenu()">📝
+      Registro</a>
+    <a href="login.html" class="btn btn-outline" style="margin-top:16px; justify-content:center;">Iniciar Sesión</a>
+    <a href="#register" class="btn btn-gold" onclick="toggleMobileMenu()" style="justify-content:center;">Regístrate
+      Gratis</a>
+  </div>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-pattern"></div>
+
+    <div class="hero-floating-cards">
+      <div class="floating-card">♠</div>
+      <div class="floating-card">♥</div>
+      <div class="floating-card">♦</div>
+      <div class="floating-card">♣</div>
+      <div class="floating-card">🎰</div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Bienvenido al Casino #1 del Atlántico
+        <span class="dot"></span>
+      </div>
+
+      <h1 class="hero-title">Atlantic City<br />Casino</h1>
+
+      <p class="hero-subtitle">
+        El destino de entretenimiento de clase mundial. Vive la emoción de los mejores juegos de casino con jackpots
+        épicos y una experiencia premium incomparable.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#register" class="btn btn-gold btn-lg">
+          <i class="fas fa-user-plus"></i> Regístrate y gana $5,000
+        </a>
+        <a href="#games" class="btn btn-outline btn-lg">
+          <i class="fas fa-dice"></i> Ver Juegos
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <div class="hero-stat-number" id="stat-players">0</div>
+          <div class="hero-stat-label">Jugadores Activos</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-number" id="stat-games">0</div>
+          <div class="hero-stat-label">Juegos Disponibles</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-number" id="stat-jackpot">$0M</div>
+          <div class="hero-stat-label">Jackpot Máximo</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-number">24/7</div>
+          <div class="hero-stat-label">Soporte Disponible</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div
+      style="position:absolute;bottom:32px;left:50%;transform:translateX(-50%);animation:float 2s ease infinite;opacity:0.4;">
+      <i class="fas fa-chevron-down" style="color:var(--gold);font-size:1.3rem;"></i>
+    </div>
+  </section>
+
+  <section class="section-games" id="games">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Catálogo de Juegos</span>
+        <h2 class="section-title">Los Mejores Juegos de Casino</h2>
+        <p class="section-desc">Desde las mesas clásicas hasta los slots más modernos. Cada juego diseñado para
+          ofrecerte la mejor experiencia de entretenimiento.</p>
+      </div>
+
+      <div class="grid-3" id="games-grid">
+        <!-- Se llena dinámicamente -->
+      </div>
+    </div>
+  </section>
+
+  <section class="section-why" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">¿Por Qué Elegirnos?</span>
+        <h2 class="section-title">La Experiencia Atlantic City</h2>
+        <p class="section-desc">Más de una década liderando el entretenimiento de casino con los más altos estándares de
+          seguridad y diversión.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="why-card">
+          <div class="why-icon">🔒</div>
+          <h3 class="why-title">100% Seguro</h3>
+          <p class="why-desc">Encriptación de grado bancario para proteger tus datos y transacciones en todo momento.
+          </p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">⚡</div>
+          <h3 class="why-title">Pagos Instantáneos</h3>
+          <p class="why-desc">Retira tus ganancias en minutos con múltiples métodos de pago disponibles 24/7.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🎁</div>
+          <h3 class="why-title">Bonos Exclusivos</h3>
+          <p class="why-desc">$5,000 de bienvenida más bonos semanales, cashback y torneos especiales para VIP.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🏆</div>
+          <h3 class="why-title">Programa VIP</h3>
+          <p class="why-desc">Sube de nivel y desbloquea privilegios exclusivos, acceso a mesas privadas y atención
+            personalizada.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📱</div>
+          <h3 class="why-title">Multidispositivo</h3>
+          <p class="why-desc">Juega desde tu PC, tablet o smartphone con la misma experiencia premium en cualquier
+            lugar.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🎲</div>
+          <h3 class="why-title">Juego Justo</h3>
+          <p class="why-desc">RNG certificado y auditado independientemente. Resultados 100% aleatorios y verificables.
+          </p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">💬</div>
+          <h3 class="why-title">Soporte 24/7</h3>
+          <p class="why-desc">Equipo de soporte disponible en español las 24 horas del día, los 7 días de la semana.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🌟</div>
+          <h3 class="why-title">Licencia Oficial</h3>
+          <p class="why-desc">Operamos bajo licencia gaming internacional con total transparencia y cumplimiento
+            regulatorio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 80px 0; position:relative; z-index:1;">
+    <div class="container">
+      <div
+        style="background: linear-gradient(135deg, rgba(201,162,39,0.12) 0%, rgba(155,28,28,0.08) 100%); border: 1px solid var(--border-active); border-radius: var(--radius-xl); padding: 64px; text-align:center; position:relative; overflow:hidden;">
+        <div
+          style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(201,162,39,0.02) 0,rgba(201,162,39,0.02) 1px,transparent 0,transparent 50%);background-size:20px 20px;">
+        </div>
+        <div style="position:relative;z-index:1;">
+          <div
+            style="font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:700;">
+            Oferta de Bienvenida</div>
+          <h2 style="font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.5rem);margin-bottom:12px;">
+            <span style="color:var(--gold);">$5,000</span> de Bono de Bienvenida
+          </h2>
+          <p style="color:var(--text-secondary);max-width:500px;margin:0 auto 36px;font-size:1.05rem;line-height:1.6;">
+            Regístrate hoy y empieza a jugar con créditos gratis. Sin depósito inicial requerido para comenzar.
+          </p>
+          <a href="#register" class="btn btn-gold btn-lg">
+            <i class="fas fa-gift"></i> Reclamar Bono Ahora
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-register" id="register">
+    <div class="container">
+      <div class="register-wrapper">
+        <!-- Info lateral -->
+        <div class="register-info">
+          <span class="section-label">Únete a nosotros</span>
+          <h2 class="register-info-title">Crea tu Cuenta <span class="gold-text">Gratis</span></h2>
+          <p style="color:var(--text-secondary);margin-bottom:24px;line-height:1.7;">
+            En menos de 2 minutos tendrás acceso completo a todos nuestros juegos, bonos exclusivos y el programa VIP de
+            Atlantic City Casino.
+          </p>
+          <div class="register-info-list">
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> $5,000 en créditos de bienvenida</div>
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> Acceso a más de 100 juegos premium</div>
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> Retiros rápidos sin comisiones</div>
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> Soporte personalizado en español</div>
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> Torneos exclusivos con premios reales
+            </div>
+            <div class="register-info-item"><i class="fas fa-check-circle"></i> App móvil disponible para iOS y Android
+            </div>
+          </div>
+          <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:32px;">
+            <div>
+              <div style="font-size:1.6rem;font-family:var(--font-serif);font-weight:700;color:var(--gold);">50K+</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">
+                Miembros Activos</div>
+            </div>
+            <div>
+              <div style="font-size:1.6rem;font-family:var(--font-serif);font-weight:700;color:var(--gold);">$2M+</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">En
+                Premios Pagados</div>
+            </div>
+            <div>
+              <div style="font-size:1.6rem;font-family:var(--font-serif);font-weight:700;color:var(--gold);">4.9★</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">
+                Valoración Media</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="register-form-box" id="register-form-box">
+          <h3 class="register-form-title">Crear Cuenta</h3>
+          <p class="register-form-subtitle">Completa tus datos para empezar a jugar.</p>
+
+          <form id="register-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nombre</label>
+                <input id="reg-firstname" type="text" class="form-control" placeholder="Carlos" required />
+                <span class="form-error" id="err-firstname"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Apellido</label>
+                <input id="reg-lastname" type="text" class="form-control" placeholder="Mendoza" required />
+                <span class="form-error" id="err-lastname"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Correo Electrónico</label>
+              <input id="reg-email" type="email" class="form-control" placeholder="correo@ejemplo.com" required />
+              <span class="form-error" id="err-email"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fecha de Nacimiento</label>
+              <input id="reg-birthdate" type="date" class="form-control" required />
+              <span class="form-error" id="err-birthdate"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <div style="position:relative;">
+                  <input id="reg-password" type="password" class="form-control" placeholder="Mín. 8 caracteres"
+                    required />
+                  <button type="button" onclick="togglePass('reg-password', this)"
+                    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.85rem;">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+                <span class="form-error" id="err-password"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirmar Contraseña</label>
+                <div style="position:relative;">
+                  <input id="reg-confirm" type="password" class="form-control" placeholder="Repite la contraseña"
+                    required />
+                  <button type="button" onclick="togglePass('reg-confirm', this)"
+                    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.85rem;">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+                <span class="form-error" id="err-confirm"></span>
+              </div>
+            </div>
+
+            <div id="password-strength" style="margin-top:-12px;margin-bottom:16px;display:none;">
+              <div style="display:flex;gap:4px;margin-bottom:4px;">
+                <div class="strength-bar" id="sb1"
+                  style="height:3px;flex:1;border-radius:2px;background:var(--border);transition:var(--transition);">
+                </div>
+                <div class="strength-bar" id="sb2"
+                  style="height:3px;flex:1;border-radius:2px;background:var(--border);transition:var(--transition);">
+                </div>
+                <div class="strength-bar" id="sb3"
+                  style="height:3px;flex:1;border-radius:2px;background:var(--border);transition:var(--transition);">
+                </div>
+                <div class="strength-bar" id="sb4"
+                  style="height:3px;flex:1;border-radius:2px;background:var(--border);transition:var(--transition);">
+                </div>
+              </div>
+              <span id="strength-label" style="font-size:0.72rem;color:var(--text-muted);"></span>
+            </div>
+
+            <label class="form-terms">
+              <input type="checkbox" id="reg-terms" />
+              <span>Acepto los <a href="#">Términos y Condiciones</a> y la <a href="#">Política de Privacidad</a>.
+                Confirmo que tengo 18 años o más.</span>
+            </label>
+            <span class="form-error" id="err-terms"></span>
+
+            <button type="submit" class="btn btn-gold btn-full" id="reg-btn" style="margin-top:8px;">
+              <i class="fas fa-user-plus"></i> Crear Cuenta Gratis
+            </button>
+
+            <p style="text-align:center;margin-top:20px;font-size:0.85rem;color:var(--text-secondary);">
+              ¿Ya tienes cuenta? <a href="login.html" class="gold-text">Inicia sesión aquí</a>
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo" style="margin-bottom:0;">
+            <div class="logo-icon">AC</div>
+            <div class="logo-text">
+              <span class="logo-name">Atlantic City</span>
+              <span class="logo-subtitle">Casino & Resort</span>
+            </div>
+          </div>
+          <p>El casino de clase mundial donde la fortuna te espera. Entretenimiento premium, juego responsable y
+            seguridad garantizada.</p>
+          <div class="footer-social">
+            <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-btn"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-btn"><i class="fab fa-youtube"></i></a>
+            <a href="#" class="social-btn"><i class="fab fa-telegram"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Juegos</h4>
+          <div class="footer-links">
+            <a href="#">Blackjack</a>
+            <a href="#">Ruleta Europea</a>
+            <a href="#">Texas Hold'em</a>
+            <a href="#">Tragamonedas</a>
+            <a href="#">Baccarat</a>
+            <a href="#">Dados</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Soporte</h4>
+          <div class="footer-links">
+            <a href="#">Centro de Ayuda</a>
+            <a href="#">Chat en Vivo</a>
+            <a href="#">Juego Responsable</a>
+            <a href="#">Preguntas Frecuentes</a>
+            <a href="#">Términos de Servicio</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Contacto</h4>
+          <div class="footer-links">
+            <a href="mailto:soporte@atlanticcity.com"><i class="fas fa-envelope"
+                style="width:14px;margin-right:4px;"></i> soporte@atlanticcity.com</a>
+            <a href="tel:+18001234567"><i class="fas fa-phone" style="width:14px;margin-right:4px;"></i> +1 800 123
+              4567</a>
+            <span style="font-size:0.875rem;color:var(--text-muted);"><i class="fas fa-clock"
+                style="width:14px;margin-right:4px;"></i> Disponible 24/7</span>
+            <span style="font-size:0.875rem;color:var(--text-muted);"><i class="fas fa-map-marker-alt"
+                style="width:14px;margin-right:4px;"></i> Atlantic City, NJ, USA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2024 Atlantic City Casino. Todos los derechos reservados. | +18 | Juega con responsabilidad.</p>
+        <div class="footer-legal">
+          <a href="#">Privacidad</a>
+          <a href="#">Términos</a>
+          <a href="#">Cookies</a>
+          <a href="#">Licencia</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="js/app.js"></script>
+  <script>
+
+    (function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2.5 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = -Math.random() * 0.6 - 0.1;
+          this.opacity = Math.random() * 0.6 + 0.1;
+          this.color = Math.random() > 0.7 ? '#c9a227' : '#ffffff';
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10) this.reset();
+        }
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.opacity;
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    function animateHeroStats() {
+      const config = {
+        'stat-players': { target: 2847, suffix: '+' },
+        'stat-games': { target: 150, suffix: '+' },
+        'stat-jackpot': { target: 2, prefix: '$', suffix: 'M+' },
+      };
+      Object.entries(config).forEach(([id, { target, prefix = '', suffix = '' }]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let start = 0;
+        const dur = 2000;
+        const t0 = performance.now();
+        const tick = (now) => {
+          const prog = Math.min((now - t0) / dur, 1);
+          const ease = 1 - Math.pow(1 - prog, 3);
+          el.textContent = prefix + Math.floor(target * ease).toLocaleString('es') + suffix;
+          if (prog < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+    const statsObs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) { animateHeroStats(); statsObs.disconnect(); }
+    }, { threshold: 0.2 });
+    const heroEl = document.querySelector('.hero-stats');
+    if (heroEl) statsObs.observe(heroEl);
+
+    function loadGames() {
+      const grid = document.getElementById('games-grid');
+      if (!grid) return;
+      const games = CasinoApp.db.games.getAll().filter(g => g.active);
+      grid.innerHTML = games.map(g => `
+    <div class="game-card">
+      <div class="game-card-img" style="background: linear-gradient(135deg, rgba(201,162,39,0.08), rgba(7,7,9,0.6));">
+        <span style="position:relative;z-index:1;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.5));">${g.icon}</span>
+      </div>
+      <div class="game-card-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 class="game-card-title" style="margin:0;">${CasinoApp.escapeHtml(g.name)}</h3>
+          <span class="badge badge-gray" style="font-size:0.65rem;">${CasinoApp.escapeHtml(g.category)}</span>
+        </div>
+        <p class="game-card-desc">${CasinoApp.escapeHtml(g.description)}</p>
+        <div class="game-card-meta">
+          <span class="game-card-rtp">RTP <span>${g.rtp}%</span></span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">Min: $${g.minBet}</span>
+          <a href="login.html" class="btn btn-gold btn-sm">Jugar</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+    loadGames();
+
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.querySelector('i').className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    }
+
+    document.getElementById('reg-password')?.addEventListener('input', function () {
+      const val = this.value;
+      const strength = document.getElementById('password-strength');
+      const bars = [1, 2, 3, 4].map(i => document.getElementById('sb' + i));
+      const label = document.getElementById('strength-label');
+
+      if (!val) { strength.style.display = 'none'; return; }
+      strength.style.display = 'block';
+
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const colors = ['#e74c3c', '#e67e22', '#f1c40f', '#27ae60'];
+      const labels = ['Muy débil', 'Débil', 'Moderada', 'Fuerte'];
+
+      bars.forEach((b, i) => {
+        b.style.background = i < score ? colors[score - 1] : 'var(--border)';
+      });
+      label.textContent = 'Contraseña: ' + labels[score - 1];
+      label.style.color = colors[score - 1];
+    });
+
+    function showError(id, msg) { document.getElementById(id).textContent = msg; document.getElementById(id).previousElementSibling?.classList?.add('error'); }
+    function clearErrors() { document.querySelectorAll('.form-error').forEach(e => e.textContent = ''); document.querySelectorAll('.form-control').forEach(e => e.classList.remove('error')); }
+
+    document.getElementById('register-form')?.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const firstName = document.getElementById('reg-firstname').value.trim();
+      const lastName = document.getElementById('reg-lastname').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const birthDate = document.getElementById('reg-birthdate').value;
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const terms = document.getElementById('reg-terms').checked;
+
+      let valid = true;
+
+      if (!firstName) { document.getElementById('err-firstname').textContent = 'Campo requerido'; valid = false; }
+      if (!lastName) { document.getElementById('err-lastname').textContent = 'Campo requerido'; valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('err-email').textContent = 'Email inválido'; valid = false;
+      }
+      if (!birthDate) {
+        document.getElementById('err-birthdate').textContent = 'Campo requerido'; valid = false;
+      } else {
+        const age = (Date.now() - new Date(birthDate).getTime()) / (365.25 * 86400000);
+        if (age < 18) { document.getElementById('err-birthdate').textContent = 'Debes tener 18 años o más'; valid = false; }
+      }
+      if (password.length < 8) { document.getElementById('err-password').textContent = 'Mínimo 8 caracteres'; valid = false; }
+      if (password !== confirm) { document.getElementById('err-confirm').textContent = 'Las contraseñas no coinciden'; valid = false; }
+      if (!terms) { document.getElementById('err-terms').textContent = 'Debes aceptar los términos'; valid = false; }
+
+      if (!valid) return;
+
+      const btn = document.getElementById('reg-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px;"></span> Creando cuenta...';
+
+      setTimeout(() => {
+        const result = CasinoApp.auth.register({ firstName, lastName, email, password, birthDate });
+        if (result.success) {
+          document.getElementById('register-form-box').innerHTML = `
+        <div class="success-box">
+          <div class="success-icon"><i class="fas fa-check"></i></div>
+          <h3 class="success-title">¡Bienvenido a Atlantic City!</h3>
+          <p class="success-desc">Tu cuenta ha sido creada exitosamente. Recibirás <strong style="color:var(--gold);">$5,000</strong> en créditos de bienvenida.</p>
+          <a href="login.html" class="btn btn-gold btn-full" style="margin-bottom:12px;">
+            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión Ahora
+          </a>
+          <a href="index.html" class="btn btn-ghost btn-full">Volver al Inicio</a>
+        </div>`;
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-user-plus"></i> Crear Cuenta Gratis';
+          document.getElementById('err-email').textContent = result.error;
+        }
+      }, 800);
+    });
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.style.display = menu.style.display === 'none' ? 'flex' : 'none';
+    }
+  </script>
+</body>
+
+</html>
