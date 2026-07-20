@@ -149,10 +149,6 @@
     setStorage('ac_activity', activities.slice(0, 100));
   }
 
-  // Escapa HTML para cuando SÍ necesitás insertar datos dinámicos (nombres,
-  // emails, etc.) dentro de un template de innerHTML. Uso:
-  //   `<strong>${CasinoApp.escapeHtml(user.firstName)}</strong>`
-  // en vez de interpolar el dato crudo directamente.
   function escapeHtml(str) {
     if (str == null) return '';
     return String(str)
@@ -175,8 +171,6 @@
       }
       const el = document.createElement('div');
       el.className = `toast toast-${type}`;
-      // textContent, no innerHTML: los mensajes de toast son siempre texto
-      // plano (pueden incluir datos como el nombre del usuario), nunca HTML.
       el.textContent = message;
       container.appendChild(el);
 
@@ -292,6 +286,13 @@
         } catch (e) {
           return null;
         }
+      },
+
+      me() {
+        const session = this.getSession();
+        if (!session) return null;
+        const users = getStorage('ac_users', []);
+        return users.find(u => u.id === session.userId) || null;
       }
     },
 

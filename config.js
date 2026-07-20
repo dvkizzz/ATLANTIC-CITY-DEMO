@@ -22,22 +22,17 @@ const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
 
-  // En desarrollo se genera un secreto aleatorio si no existe, para que el
-  // proyecto arranque sin fricción, pero en producción es obligatorio definirlo.
   jwtSecret: required('JWT_SECRET', {
     allowDefaultInDev: require('crypto').randomBytes(32).toString('hex'),
   }),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '2h',
-
-  // Orígenes permitidos para CORS, separados por coma. Ej: "https://miapp.com,https://admin.miapp.com"
   corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:3000')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
 
-  // Supabase
-  supabaseUrl: required('SUPABASE_URL'),
-  supabaseKey: required('SUPABASE_ANON_KEY'),
+  supabaseUrl: process.env.SUPABASE_URL || 'https://valqostqlfkrvrkqsfyn.supabase.co',
+  supabaseKey: process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhbHFvc3RxbGZrcnZya3FzZnluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyMDIxOTYsImV4cCI6MjA5OTc3ODE5Nn0.B0ktFd5s7ziLgbl-xkJMUI2bnVTOrETbFuAawZLcBeY',
 };
 
 module.exports = config;

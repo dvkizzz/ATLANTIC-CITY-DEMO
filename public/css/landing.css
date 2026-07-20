@@ -845,3 +845,140 @@
   background: rgba(201, 162, 39, 0.15);
   color: var(--gold);
 }
+
+@media (max-width: 768px) {
+  .section-games,
+  .section-why,
+  .section-register {
+    padding: 64px 0;
+  }
+
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .hero-stats {
+    gap: 28px;
+  }
+
+  .hero-stat-divider {
+    display: none;
+  }
+
+  .nav-actions .btn:not(.nav-mobile-btn) {
+    display: none;
+  }
+
+
+  .nav-actions a.btn-outline {
+    display: inline-flex;
+  }
+
+  .nav-actions a.btn-gold {
+    display: none;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-legal {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 70px;
+    min-height: auto;
+    padding-bottom: 60px;
+  }
+
+  .hero-content {
+    padding: 0 16px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    padding: 6px 14px;
+    letter-spacing: 2px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .hero-actions .btn {
+    justify-content: center;
+  }
+
+  .hero-stats {
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .hero-stat-number {
+    font-size: 1.6rem;
+  }
+
+
+  .login-card {
+    padding: 28px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .login-logo .logo-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.3rem;
+  }
+
+  .dash-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .dash-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+  }
+
+  .register-form-box {
+    padding: 24px 18px;
+  }
+  .why-card {
+    padding: 24px 18px;
+  }
+}
+
+
+@media (max-width: 360px) {
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+  }
+
+  .btn-lg {
+    padding: 13px 24px;
+    font-size: 0.88rem;
+  }
+
+  .nav-logo .logo-text {
+    display: none;
+  }
+}

@@ -427,8 +427,13 @@
 
     function renderGames() {
       const games = CasinoApp.db.games.getAll().filter(g => g.active);
-      document.getElementById('user-games-grid').innerHTML = games.map(g => `
-    <div class="user-game-card" onclick="CasinoApp.toast('¡Juego \\'${CasinoApp.escapeHtml(g.name)}\\' próximamente disponible!', 'info')">
+      document.getElementById('user-games-grid').innerHTML = games.map(g => {
+        let clickAction = `CasinoApp.toast('¡Juego \\'${CasinoApp.escapeHtml(g.name)}\\' próximamente disponible!', 'info')`;
+        if (g.id === 'slots') clickAction = `window.location.href='game-slots.html'`;
+        if (g.id === 'roulette') clickAction = `window.location.href='game-roulette.html'`;
+        
+        return `
+    <div class="user-game-card" onclick="${clickAction}">
       <div class="user-game-icon">${CasinoApp.escapeHtml(g.icon)}</div>
       <div class="user-game-name">${CasinoApp.escapeHtml(g.name)}</div>
       <div class="user-game-min">Min: $${g.minBet} | RTP: ${g.rtp}%</div>
@@ -436,7 +441,8 @@
         <span class="badge badge-gold" style="font-size:0.65rem;">${g.players.toLocaleString('es')} jugando</span>
       </div>
     </div>
-  `).join('');
+  `;
+      }).join('');
     }
 
     function renderWallet() {

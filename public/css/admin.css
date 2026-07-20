@@ -230,11 +230,21 @@ html {
   .kpi-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4, 1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
 @media (max-width: 640px) {
   .kpi-grid {
     grid-template-columns: 1fr;
+  }
+
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4, 1fr)"] {
+    grid-template-columns: 1fr !important;
   }
 }
 
@@ -611,18 +621,33 @@ html {
   background: var(--gold);
 }
 
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  z-index: 49;
+}
+
+.sidebar-overlay.visible {
+  display: block;
+}
+
 @media (max-width: 900px) {
   .sidebar {
     transform: translateX(-100%);
+    z-index: 50;
   }
 
   .sidebar.open {
     transform: translateX(0);
-    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 8px 0 40px rgba(0, 0, 0, 0.7);
   }
 
   .main-content {
     margin-left: 0;
+    width: 100%;
   }
 
   .sidebar-toggle {
@@ -630,10 +655,105 @@ html {
   }
 
   .content-area {
-    padding: 24px 16px;
+    padding: 20px 14px;
   }
 
   .admin-header {
-    padding: 14px 16px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .admin-header-right {
+    gap: 8px;
+  }
+
+  #header-time {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .content-area {
+    padding: 16px 12px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box {
+    min-width: unset;
+  }
+
+  .filter-select {
+    min-width: unset;
+  }
+
+  .section-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chart-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .table-actions {
+    flex-wrap: wrap;
+  }
+
+  .game-admin-card {
+    flex-wrap: wrap;
+  }
+
+  .game-admin-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .toggle-row {
+    gap: 12px;
+  }
+  .config-section {
+    padding: 20px 16px;
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header .admin-header-right > div:first-child {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+
+  .header-page-title {
+    font-size: 0.95rem;
+  }
+
+  .header-breadcrumb {
+    display: none;
+  }
+
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+
+  .table-wrapper {
+    border-radius: var(--radius-md);
+  }
+
+  table {
+    font-size: 0.8rem;
+  }
+
+  thead th,
+  tbody td {
+    padding: 10px 12px;
   }
 }

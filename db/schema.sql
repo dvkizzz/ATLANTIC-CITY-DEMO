@@ -1,9 +1,3 @@
--- schema.sql
--- Ejecutá este script en el SQL Editor de tu proyecto en Supabase para inicializar la base de datos
-
--- Habilitar la extensión para UUID si fuera necesario
--- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
   firstName TEXT NOT NULL,
@@ -40,7 +34,7 @@ CREATE TABLE IF NOT EXISTS games (
 CREATE TABLE IF NOT EXISTS transactions (
   id TEXT PRIMARY KEY,
   userId BIGINT NOT NULL,
-  type TEXT NOT NULL,          -- deposit | withdrawal | bet | win
+  type TEXT NOT NULL,          
   amount REAL NOT NULL,
   gameId TEXT,
   status TEXT NOT NULL DEFAULT 'completed',
@@ -69,7 +63,7 @@ CREATE TABLE IF NOT EXISTS employees (
   createdAt TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Seed games
+
 INSERT INTO games (id, name, icon, category, rtp, minBet, maxBet, active, players, description) 
 VALUES 
 ('blackjack', 'Blackjack', '🃏', 'Mesa', 99.5, 10, 10000, 1, 342, 'El clásico juego de 21. Supera al dealer sin pasarte.'),
@@ -80,7 +74,7 @@ VALUES
 ('craps', 'Dados', '🎯', 'Mesa', 98.6, 10, 25000, 1, 156, 'Lanza los dados y prueba tu suerte en la mesa más emocionante.')
 ON CONFLICT (id) DO NOTHING;
 
--- Seed config
+
 INSERT INTO config (key, value) VALUES 
 ('casinoName', 'Atlantic City'),
 ('currency', 'USD'),

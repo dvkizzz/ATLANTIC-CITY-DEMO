@@ -46,7 +46,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS transactions (
   amount REAL NOT NULL,
   gameId TEXT,
   status TEXT NOT NULL DEFAULT 'completed',
-  createdAt DATETIME DEFAULT (datetime('now')),
+  createdAt DATETIME DEFAULT (datetime('now')), 
   FOREIGN KEY (userId) REFERENCES users(id)
 );`);
 
@@ -63,8 +63,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS config (
   value TEXT NOT NULL
 );`);
 
-// NOTA: esta tabla faltaba en el schema original aunque routes/admin.js
-// ya tenía endpoints /employees que la usaban (rompía con "no such table").
+
 db.exec(`CREATE TABLE IF NOT EXISTS employees (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,

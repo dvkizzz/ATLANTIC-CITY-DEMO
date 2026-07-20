@@ -1,4 +1,3 @@
-// routes/admin.js
 const express = require('express');
 const supabase = require('../db');
 const { verifyToken, verifyAdmin } = require('../middleware/auth');
@@ -6,15 +5,12 @@ const { isNonEmptyString, isPositiveNumber } = require('../utils/validators');
 
 const router = express.Router();
 
-// Todas las rutas de este archivo requieren admin.
 router.use(verifyToken, verifyAdmin);
 
 function handleError(res, err, context) {
   console.error(`Error en ${context}:`, err);
   res.status(500).json({ message: 'Error del servidor' });
 }
-
-// ---------- Juegos ----------
 
 router.get('/games', async (req, res) => {
   try {
@@ -53,7 +49,7 @@ router.post('/games', async (req, res) => {
     ]);
     
     if (error) {
-      if (error.code === '23505') { // Postgres unique violation code
+      if (error.code === '23505') {
         return res.status(409).json({ message: 'Ya existe un juego con ese id' });
       }
       throw error;
@@ -103,7 +99,7 @@ router.delete('/games/:id', async (req, res) => {
   }
 });
 
-// ---------- Empleados ----------
+
 
 router.get('/employees', async (req, res) => {
   try {
@@ -175,7 +171,6 @@ router.delete('/employees/:id', async (req, res) => {
   }
 });
 
-// ---------- Transacciones (solo lectura, con paginación) ----------
 
 router.get('/transactions', async (req, res) => {
   const limit = Math.min(parseInt(req.query.limit, 10) || 50, 200);

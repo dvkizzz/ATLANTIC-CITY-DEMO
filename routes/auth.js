@@ -1,4 +1,3 @@
-// routes/auth.js
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -75,7 +74,6 @@ router.post('/login', loginLimiter, async (req, res) => {
       
     if (error) throw error;
 
-    // Respuesta genérica: no revelamos si falló por email o por contraseña.
     const invalidCredentials = () => res.status(401).json({ message: 'Credenciales inválidas' });
 
     if (!user) return invalidCredentials();

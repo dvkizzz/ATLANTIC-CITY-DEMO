@@ -47,11 +47,12 @@
       </div>
     </aside>
 
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
     <main class="main-content">
       <header class="admin-header">
         <div class="admin-header-left">
-          <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i
-              class="fas fa-bars"></i></button>
+          <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
           <div>
             <div class="header-page-title">Gestión de Usuarios</div>
             <div class="header-breadcrumb">Admin › Usuarios</div>
@@ -378,6 +379,15 @@
     });
 
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('visible');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('visible');
+    }
   </script>
 </body>
 

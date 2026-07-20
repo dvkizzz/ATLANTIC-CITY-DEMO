@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tragamonedas Premium — Atlantic City Casino</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { background: var(--bg-base); min-height: 100vh; }
+
+    .game-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(7,7,9,0.96); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border); padding: 14px 0;
+    }
+
+    .game-nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .game-wrapper {
+      max-width: 700px; margin: 0 auto; padding: 100px 16px 40px;
+    }
+
+    .game-header {
+      text-align: center; margin-bottom: 32px;
+    }
+
+    .game-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .machine {
+      background: linear-gradient(160deg, #1a1520 0%, #0e0c12 100%);
+      border: 2px solid var(--gold-dark);
+      border-radius: 28px;
+      padding: 32px 28px;
+      box-shadow: 0 0 60px rgba(201,162,39,0.15), 0 24px 60px rgba(0,0,0,0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .machine::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .reels-frame {
+      background: #050407;
+      border: 2px solid rgba(201,162,39,0.25);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .win-line {
+      position: absolute; left: 0; right: 0;
+      top: 50%; transform: translateY(-50%);
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(201,162,39,0.5), transparent);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .reel-col {
+      background: #0a0810;
+      border: 1px solid rgba(201,162,39,0.15);
+      border-radius: 12px;
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .reel-symbol {
+      font-size: 3.4rem;
+      line-height: 1;
+      user-select: none;
+      transition: transform 0.1s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .reel-col.spinning .reel-symbol {
+      animation: spinReel 0.08s linear infinite;
+    }
+
+    @keyframes spinReel {
+      0%   { transform: translateY(-6px) scale(0.8); opacity: 0.4; }
+      50%  { transform: translateY(0px)  scale(1.1); opacity: 1;   }
+      100% { transform: translateY(6px)  scale(0.8); opacity: 0.4; }
+    }
+
+    .reel-col.win-flash {
+      animation: winFlash 0.5s ease 3;
+    }
+
+    @keyframes winFlash {
+      0%, 100% { border-color: rgba(201,162,39,0.15); box-shadow: none; }
+      50%       { border-color: var(--gold); box-shadow: 0 0 20px rgba(201,162,39,0.6); }
+    }
+
+    .paytable {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .pay-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .pay-item .pay-syms { font-size: 1.1rem; margin-bottom: 3px; }
+    .pay-item .pay-mul  { color: var(--gold); font-weight: 700; font-size: 0.8rem; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .bet-control {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .bet-control label {
+      display: block; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px;
+    }
+
+    .bet-stepper {
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .bet-stepper button {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(201,162,39,0.1); border: 1px solid rgba(201,162,39,0.3);
+      color: var(--gold); font-size: 1rem; cursor: pointer;
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+
+    .bet-stepper button:hover { background: rgba(201,162,39,0.2); }
+    .bet-stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .bet-value {
+      flex: 1; text-align: center;
+      font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700;
+      color: var(--gold);
+    }
+
+    .balance-box {
+      text-align: center;
+    }
+
+    .balance-label {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); margin-bottom: 8px; display: block;
+    }
+
+    .balance-amount {
+      font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spin-btn {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border: none; border-radius: 16px;
+      font-size: 1.1rem; font-weight: 700; color: #0a0805;
+      cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+      transition: all 0.25s; box-shadow: 0 6px 24px rgba(201,162,39,0.4);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+
+    .spin-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(201,162,39,0.5); }
+    .spin-btn:active { transform: scale(0.98); }
+    .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .result-msg {
+      text-align: center; min-height: 48px; display: flex;
+      align-items: center; justify-content: center;
+      margin-top: 16px;
+      font-size: 1.1rem; font-weight: 700; border-radius: 12px;
+      transition: all 0.3s;
+    }
+
+    .result-win  { color: var(--gold);  background: rgba(201,162,39,0.1); border: 1px solid rgba(201,162,39,0.3); }
+    .result-lose { color: var(--text-secondary); }
+    .result-jackpot {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(201,162,39,0.3), rgba(255,215,0,0.4), rgba(201,162,39,0.3));
+      border: 1px solid var(--gold);
+      animation: jackpotPulse 0.8s ease infinite;
+    }
+
+    @keyframes jackpotPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(201,162,39,0.4); }
+      50%       { box-shadow: 0 0 50px rgba(201,162,39,0.8); }
+    }
+
+    .bet-presets {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+    }
+
+    .preset-btn {
+      padding: 4px 10px; border-radius: 6px; font-size: 0.72rem;
+      background: rgba(201,162,39,0.08); border: 1px solid rgba(201,162,39,0.2);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+
+    .preset-btn:hover { background: rgba(201,162,39,0.18); color: var(--gold); }
+    .preset-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    @media (max-width: 480px) {
+      .controls { grid-template-columns: 1fr; }
+      .paytable { grid-template-columns: repeat(2, 1fr); }
+      .reel-symbol { font-size: 2.8rem; }
+      .reel-col { height: 100px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toast-container"></div>
+
+  <nav class="game-nav">
+    <div class="container">
+      <div class="game-nav-inner">
+        <a href="dashboard.html" class="nav-logo">
+          <div class="logo-icon">AC</div>
+          <div class="logo-text">
+            <span class="logo-name">Atlantic City</span>
+            <span class="logo-subtitle">Casino &amp; Resort</span>
+          </div>
+        </a>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="nav-balance-display"
+            style="font-size:0.85rem;color:var(--gold);font-weight:600;padding:6px 14px;background:rgba(201,162,39,0.08);border:1px solid var(--border);border-radius:var(--radius-md);">
+            <i class="fas fa-coins" style="margin-right:6px;"></i><span id="nav-bal">$0</span>
+          </div>
+          <a href="dashboard.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Volver</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="game-wrapper">
+    <div class="game-header">
+      <div class="game-title">🎰 Tragamonedas Premium</div>
+      <p style="color:var(--text-secondary);font-size:0.875rem;">Gira y combina los símbolos para ganar • RTP 96.1%</p>
+    </div>
+
+    <div class="machine">
+      <!-- Reels -->
+      <div class="reels-frame">
+        <div class="win-line"></div>
+        <div class="reels">
+          <div class="reel-col" id="reel-0"><div class="reel-symbol" id="sym-0">🍒</div></div>
+          <div class="reel-col" id="reel-1"><div class="reel-symbol" id="sym-1">🍋</div></div>
+          <div class="reel-col" id="reel-2"><div class="reel-symbol" id="sym-2">🍊</div></div>
+        </div>
+      </div>
+
+      <div class="paytable">
+        <div class="pay-item"><div class="pay-syms">💎💎💎</div><div class="pay-mul">×50 JACKPOT</div></div>
+        <div class="pay-item"><div class="pay-syms">7️⃣7️⃣7️⃣</div><div class="pay-mul">×20</div></div>
+        <div class="pay-item"><div class="pay-syms">⭐⭐⭐</div><div class="pay-mul">×10</div></div>
+        <div class="pay-item"><div class="pay-syms">🍇🍇🍇</div><div class="pay-mul">×5</div></div>
+        <div class="pay-item"><div class="pay-syms">🍊🍊🍊</div><div class="pay-mul">×4</div></div>
+        <div class="pay-item"><div class="pay-syms">🍋🍋🍋</div><div class="pay-mul">×3</div></div>
+        <div class="pay-item"><div class="pay-syms">🍒🍒🍒</div><div class="pay-mul">×2</div></div>
+        <div class="pay-item"><div class="pay-syms">🍒🍒 ✦</div><div class="pay-mul">×1</div></div>
+        <div class="pay-item"><div class="pay-syms">🍒 ✦ ✦</div><div class="pay-mul">×0.5</div></div>
+      </div>
+
+      <div class="controls">
+        <div class="bet-control">
+          <label>Apuesta por giro</label>
+          <div class="bet-stepper">
+            <button id="bet-down" onclick="changeBet(-1)">−</button>
+            <div class="bet-value" id="bet-display">$10</div>
+            <button id="bet-up" onclick="changeBet(1)">+</button>
+          </div>
+          <div class="bet-presets">
+            <button class="preset-btn" onclick="setBet(10)">$10</button>
+            <button class="preset-btn" onclick="setBet(25)">$25</button>
+            <button class="preset-btn" onclick="setBet(50)">$50</button>
+            <button class="preset-btn" onclick="setBet(100)">$100</button>
+          </div>
+        </div>
+        <div class="bet-control balance-box">
+          <span class="balance-label">Tu Balance</span>
+          <div class="balance-amount" id="balance-display">$0</div>
+          <div style="margin-top:10px;">
+            <a href="dashboard.html?tab=wallet" class="btn btn-ghost btn-sm" style="font-size:0.72rem;">
+              <i class="fas fa-plus"></i> Depositar
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <button class="spin-btn" id="spin-btn" onclick="spin()">
+        <i class="fas fa-redo-alt"></i> GIRAR
+      </button>
+      <div class="result-msg" id="result-msg"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const SYMBOLS = [
+      { s: '🍒', name: 'Cereza',    weight: 30 },
+      { s: '🍋', name: 'Limón',     weight: 25 },
+      { s: '🍊', name: 'Naranja',   weight: 20 },
+      { s: '🍇', name: 'Uvas',      weight: 12 },
+      { s: '⭐', name: 'Estrella',  weight: 7  },
+      { s: '7️⃣', name: 'Siete',    weight: 4  },
+      { s: '💎', name: 'Diamante',  weight: 2  },
+    ];
+
+    const POOL = [];
+    SYMBOLS.forEach(sym => { for (let i = 0; i < sym.weight; i++) POOL.push(sym.s); });
+
+    const PAYS = {
+      '💎': 50,
+      '7️⃣': 20,
+      '⭐': 10,
+      '🍇': 5,
+      '🍊': 4,
+      '🍋': 3,
+      '🍒': 2,
+    };
+
+    const BET_STEPS = [5, 10, 25, 50, 100, 200, 500];
+    let betIdx = 1; 
+    let spinning = false;
+    let currentUser = null;
+
+    function init() {
+      currentUser = CasinoApp.auth.me();
+      if (!currentUser) { window.location.href = 'login.html'; return; }
+      updateDisplays();
+    }
+
+    function updateDisplays() {
+      const bal = currentUser.balance;
+      document.getElementById('balance-display').textContent = CasinoApp.utils.formatCurrency(bal);
+      document.getElementById('nav-bal').textContent = CasinoApp.utils.formatCurrency(bal);
+      document.getElementById('bet-display').textContent = '$' + BET_STEPS[betIdx];
+      document.getElementById('bet-down').disabled = betIdx === 0;
+      document.getElementById('bet-up').disabled = betIdx === BET_STEPS.length - 1;
+    }
+
+    function changeBet(dir) {
+      betIdx = Math.max(0, Math.min(BET_STEPS.length - 1, betIdx + dir));
+      updateDisplays();
+    }
+
+    function setBet(amount) {
+      const idx = BET_STEPS.indexOf(amount);
+      if (idx !== -1) { betIdx = idx; updateDisplays(); }
+    }
+
+    function randSym() { return POOL[Math.floor(Math.random() * POOL.length)]; }
+
+    function setResult(result, cls) {
+      const el = document.getElementById('result-msg');
+      el.textContent = result;
+      el.className = 'result-msg ' + cls;
+    }
+
+    async function spin() {
+      if (spinning) return;
+      const bet = BET_STEPS[betIdx];
+
+      currentUser = CasinoApp.auth.me();
+      if (currentUser.balance < bet) {
+        CasinoApp.toast('Balance insuficiente. Deposita más créditos.', 'error');
+        return;
+      }
+
+      spinning = true;
+      document.getElementById('spin-btn').disabled = true;
+      document.querySelectorAll('.preset-btn, #bet-up, #bet-down').forEach(b => b.disabled = true);
+      setResult('', '');
+
+      [0,1,2].forEach(i => document.getElementById('reel-' + i).classList.remove('win-flash'));
+
+      [0,1,2].forEach(i => document.getElementById('reel-' + i).classList.add('spinning'));
+
+      const finals = [randSym(), randSym(), randSym()];
+
+      for (let i = 0; i < 3; i++) {
+        await delay(400 + i * 350);
+        document.getElementById('reel-' + i).classList.remove('spinning');
+        document.getElementById('sym-' + i).textContent = finals[i];
+      }
+
+      await delay(150);
+
+      const [a, b, c] = finals;
+      let multiplier = 0;
+      let jackpot = false;
+      let winMsg = '';
+      let winClass = 'result-lose';
+
+      if (a === b && b === c) {
+        multiplier = PAYS[a] ?? 1;
+        if (a === '💎') { jackpot = true; winMsg = '💎 ¡¡JACKPOT!! DIAMANTES 💎'; winClass = 'result-jackpot'; }
+        else { winMsg = `¡Tres ${a}! Ganaste ×${multiplier}`; winClass = 'result-win'; }
+        [0,1,2].forEach(i => document.getElementById('reel-' + i).classList.add('win-flash'));
+      } else if (a === '🍒' && b === '🍒') {
+        multiplier = 1; winMsg = '🍒 Dos cerezas — recuperas tu apuesta'; winClass = 'result-win';
+        [0,1].forEach(i => document.getElementById('reel-' + i).classList.add('win-flash'));
+      } else if (a === '🍒') {
+        multiplier = 0.5; winMsg = '🍒 Una cereza — recuperas la mitad'; winClass = 'result-win';
+        document.getElementById('reel-0').classList.add('win-flash');
+      } else {
+        winMsg = 'Sin suerte esta vez... ¡Intenta de nuevo!';
+      }
+
+      const winAmount = Math.round(bet * multiplier);
+      const net = winAmount - bet;
+
+      const newBal = currentUser.balance + net;
+      CasinoApp.db.users.update(currentUser.id, { 
+        balance: newBal,
+        totalBets: (currentUser.totalBets || 0) + bet,
+        totalWins: (currentUser.totalWins || 0) + winAmount,
+        gamesPlayed: (currentUser.gamesPlayed || 0) + 1
+      });
+
+      CasinoApp.db.transactions.add({ userId: currentUser.id, type: 'bet', amount: bet, description: 'Tragamonedas — apuesta', gameId: 'slots' });
+      if (winAmount > 0) {
+        CasinoApp.db.transactions.add({ userId: currentUser.id, type: 'win', amount: winAmount, description: jackpot ? '🎰 JACKPOT en Tragamonedas' : 'Tragamonedas — premio', gameId: 'slots' });
+      }
+
+      currentUser = CasinoApp.auth.me();
+      updateDisplays();
+
+      if (winAmount > 0) {
+        winMsg += ` (+${CasinoApp.utils.formatCurrency(winAmount)})`;
+        if (jackpot) CasinoApp.toast('💎 ¡¡JACKPOT!! Ganaste ' + CasinoApp.utils.formatCurrency(winAmount), 'success');
+        else CasinoApp.toast('¡Ganaste ' + CasinoApp.utils.formatCurrency(winAmount) + '!', 'success');
+      }
+
+      setResult(winMsg, winClass);
+
+      spinning = false;
+      document.getElementById('spin-btn').disabled = false;
+      document.querySelectorAll('.preset-btn').forEach(b => b.disabled = false);
+      document.getElementById('bet-down').disabled = betIdx === 0;
+      document.getElementById('bet-up').disabled = betIdx === BET_STEPS.length - 1;
+    }
+
+    function delay(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+
+</html>

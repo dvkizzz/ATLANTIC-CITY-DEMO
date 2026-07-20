@@ -753,3 +753,47 @@ tbody tr:hover td {
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+
+
+@media (max-width: 480px) {
+
+  #toast-container {
+    bottom: 16px;
+    right: 12px;
+    left: 12px;
+    align-items: stretch;
+  }
+
+  .toast {
+    max-width: 100%;
+    font-size: 0.85rem;
+    padding: 12px 16px;
+  }
+
+  
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .modal {
+    padding: 28px 20px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-width: 100%;
+  }
+
+  
+  .modal .btn-full {
+    width: 100%;
+  }
+  .card {
+    padding: 20px 16px;
+  }
+  .section-header {
+    margin-bottom: 32px;
+  }
+
+  .section-desc {
+    font-size: 0.95rem;
+  }
+}
